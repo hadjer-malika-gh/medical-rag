@@ -24,3 +24,9 @@ data/chroma_db/
 # Temporary files
 *.tmp
 *.log
+
+# Model cache and downloaded model files
+models/
+
+# Generated embedding files
+data/processed/embeddings.jsonl
