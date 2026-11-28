@@ -1,7 +1,26 @@
-data/
-chroma_db/
-.venv/
+
+# Python
 __pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Environment variables and secrets
 .env
-*.pdf
+.env.*
+
+# Raw PDF documents (keep locally, do not upload to GitHub)
+data/PDF_data_WHO/
+data/PDF_data_PubMed/
+
+# Generated vector database
+data/chroma_db/
+
+# Temporary files
+*.tmp
+*.log
