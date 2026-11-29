@@ -1,0 +1,64 @@
+﻿source_type,filename,total_pages,pages_with_text,empty_pages,page_errors,total_characters,status
+WHO,Cardiovascular_Dyslipidaemia.pdf,4,4,0,0,9624,Success
+WHO,Cardiovascular_Heart attack.pdf,5,5,0,0,10669,Success
+WHO,Cardiovascular_Hypertension.pdf,6,6,0,0,9883,Success
+WHO,"Diabetes & metabolic_Diabetes Type 1,2.pdf",5,5,0,0,9066,Success
+WHO,Diabetes & metabolic_Obesity and overweight.pdf,7,7,0,0,14964,Success
+WHO,Diabetes & metabolic_Polycystic ovary syndrome.pdf,5,5,0,0,8599,Success
+WHO,Digestive_Hepatitis A.pdf,5,5,0,0,9942,Success
+WHO,Digestive_Hepatitis B.pdf,6,6,0,0,11884,Success
+WHO,Digestive_Hepatitis C.pdf,7,7,0,0,13845,Success
+WHO,Digestive_Hepatitis D.pdf,5,5,0,0,8662,Success
+WHO,Digestive_Hepatitis E.pdf,6,6,0,0,10511,Success
+WHO,Digestive_Kidney disease.pdf,3,3,0,0,5446,Success
+WHO,Mental Health Disorders_Anxiety disorders.pdf,5,5,0,0,9044,Success
+WHO,Mental Health Disorders_Bipolar disorder.pdf,6,6,0,0,11435,Success
+WHO,Mental Health Disorders_Depressive disorder (depression).pdf,5,5,0,0,9344,Success
+WHO,Mental Health Disorders_Post-traumatic stress disorder.pdf,5,5,0,0,9664,Success
+WHO,Mental Health Disorders_Schizophrenia.pdf,4,4,0,0,8574,Success
+WHO,Musculoskeletal Diseases_Low back pain.pdf,5,5,0,0,9227,Success
+WHO,Musculoskeletal Diseases_Musculoskeletal health.pdf,5,5,0,0,11504,Success
+WHO,Musculoskeletal Diseases_Osteoarthritis.pdf,5,5,0,0,7806,Success
+WHO,Musculoskeletal Diseases_Rheumatoid arthritis.pdf,5,5,0,0,7866,Success
+WHO,Neurological Diseases_Dementia.pdf,6,6,0,0,11373,Success
+WHO,Neurological Diseases_Epilepsy.pdf,6,6,0,0,11438,Success
+WHO,Neurological Diseases_Migraine and other headache disorders.pdf,5,5,0,0,10152,Success
+WHO,Neurological Diseases_Multiple sclerosis.pdf,4,4,0,0,7286,Success
+WHO,Neurological Diseases_Parkinson disease.pdf,5,5,0,0,7205,Success
+WHO,Respiratory_Asthma.pdf,4,4,0,0,8084,Success
+WHO,Respiratory_Chronic obstructive pulmonary disease (COPD).pdf,5,5,0,0,9187,Success
+WHO,Respiratory_Coronavirus disease (COVID-19).pdf,6,6,0,0,12102,Success
+WHO,Respiratory_Influenza (seasonal).pdf,6,6,0,0,10270,Success
+WHO,Respiratory_Pneumonia in children.pdf,4,4,0,0,7242,Success
+PubMed,Cardiovascular_Dyslipidaemia.pdf,13,13,0,0,71450,Success
+PubMed,Cardiovascular_Heart attack.pdf,14,14,0,0,52147,Success
+PubMed,Cardiovascular_Hypertension.pdf,8,8,0,0,40250,Success
+PubMed,Diabetes & metabolic_Diabetes Type 1.pdf,9,9,0,0,32879,Success
+PubMed,Diabetes & metabolic_Diabetes Type 2.pdf,13,13,0,0,56094,Success
+PubMed,Diabetes & metabolic_Obesity and overweight.pdf,13,13,0,0,66597,Success
+PubMed,Diabetes & metabolic_Polycystic ovary syndrome.pdf,10,10,0,0,42372,Success
+PubMed,Digestive_Hepatitis A.pdf,13,13,0,0,48685,Success
+PubMed,Digestive_Hepatitis B.pdf,9,9,0,0,33477,Success
+PubMed,Digestive_Hepatitis C.pdf,8,8,0,0,38281,Success
+PubMed,Digestive_Hepatitis D.pdf,12,12,0,0,66893,Success
+PubMed,Digestive_Hepatitis E.pdf,11,11,0,0,46882,Success
+PubMed,Digestive_Kidney disease.pdf,22,22,0,0,71527,Success
+PubMed,Mental Health Disorders_Anxiety disorders.pdf,11,11,0,0,53902,Success
+PubMed,Mental Health Disorders_Bipolar disorder.pdf,16,16,0,0,84754,Success
+PubMed,Mental Health Disorders_Depressive disorder (depression).pdf,20,20,0,0,65280,Success
+PubMed,Mental Health Disorders_Post-traumatic stress disorder.pdf,6,6,0,0,26832,Success
+PubMed,Mental Health Disorders_Schizophrenia.pdf,26,26,0,0,84637,Success
+PubMed,Musculoskeletal Diseases_Low back pain.pdf,20,20,0,0,65171,Success
+PubMed,Musculoskeletal Diseases_Musculoskeletal health.pdf,4,4,0,0,15720,Success
+PubMed,Musculoskeletal Diseases_Osteoarthritis.pdf,12,12,0,0,62946,Success
+PubMed,Musculoskeletal Diseases_Rheumatoid arthritis.pdf,4,4,0,0,18621,Success
+PubMed,Neurological Diseases_Dementia.pdf,23,23,0,0,82436,Success
+PubMed,Neurological Diseases_Epilepsy.pdf,6,6,0,0,29261,Success
+PubMed,Neurological Diseases_Migraine and other headache disorders.pdf,14,14,0,0,95393,Success
+PubMed,Neurological Diseases_Multiple sclerosis.pdf,13,13,0,0,62278,Success
+PubMed,Neurological Diseases_Parkinson disease.pdf,6,6,0,0,27196,Success
+PubMed,Respiratory_Asthma.pdf,25,25,0,0,124234,Success
+PubMed,Respiratory_Chronic obstructive pulmonary disease (COPD).pdf,14,14,0,0,67407,Success
+PubMed,Respiratory_Coronavirus disease (COVID-19).pdf,15,15,0,0,66222,Success
+PubMed,Respiratory_Influenza (seasonal).pdf,8,8,0,0,40378,Success
+PubMed,Respiratory_Pneumonia in children.pdf,8,8,0,0,34568,Success
