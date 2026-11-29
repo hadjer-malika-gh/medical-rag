@@ -1,0 +1,272 @@
+"""Generate final answers from validated retrieval evidence using Ollama."""
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Literal
+
+import httpx
+import ollama
+
+from src.generation.config import (
+    GENERATION_STREAM,
+    GENERATION_TEMPERATURE,
+    OLLAMA_HOST,
+    OLLAMA_MODEL_NAME,
+)
+from src.generation.prompt import SYSTEM_PROMPT, build_user_prompt
+
+SUPPORTED_EVIDENCE_STATUSES = frozenset({"SUFFICIENT", "PARTIAL", "INSUFFICIENT"})
+INSUFFICIENT_EVIDENCE_MESSAGE = (
+    "I cannot answer this question from the available validated evidence. "
+    "Please consult a qualified healthcare professional for guidance."
+)
+
+
+@dataclass(frozen=True)
+class GenerationResult:
+    """Structured answer, citations, and generation outcome."""
+
+    answer: str
+    evidence_status: str
+    sources: list[dict[str, Any]]
+    evidence_id_mapping: dict[str, dict[str, Any]]
+    status: Literal["generated", "refused", "error"]
+    error: str | None = None
+
+
+def _normalize_status(evidence_status: str | Enum) -> str:
+    status = (
+        evidence_status.value
+        if isinstance(evidence_status, Enum)
+        else evidence_status
+    )
+    if not isinstance(status, str) or status not in SUPPORTED_EVIDENCE_STATUSES:
+        allowed = ", ".join(sorted(SUPPORTED_EVIDENCE_STATUSES))
+        raise ValueError(f"evidence_status must be one of: {allowed}.")
+    return status
+
+
+def _prepare_evidence(
+    validated_evidence: Sequence[Mapping[str, Any]],
+) -> tuple[list[tuple[str, str]], list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    if isinstance(validated_evidence, (str, bytes)) or not isinstance(
+        validated_evidence, Sequence
+    ):
+        raise TypeError("validated_evidence must be a sequence of passage mappings.")
+
+    passages = []
+    sources = []
+    evidence_id_mapping = {}
+
+    for index, item in enumerate(validated_evidence, start=1):
+        if not isinstance(item, Mapping):
+            raise TypeError(f"Evidence passage {index} must be a mapping.")
+
+        text = item.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"Evidence passage {index} must have non-empty text.")
+
+        metadata = item.get("metadata", {})
+        if metadata is None:
+            metadata = {}
+        if not isinstance(metadata, Mapping):
+            raise TypeError(f"Evidence passage {index} metadata must be a mapping.")
+
+        evidence_id = f"S{index}"
+        original_metadata = dict(metadata)
+        passage_source = {
+            "evidence_id": evidence_id,
+            "metadata": original_metadata,
+        }
+        chunk_id = item.get("chunk_id")
+        if chunk_id is not None:
+            passage_source["chunk_id"] = chunk_id
+
+        passages.append((evidence_id, text))
+        sources.append(passage_source)
+        evidence_id_mapping[evidence_id] = {
+            "chunk_id": chunk_id,
+            "text": text,
+            "metadata": original_metadata,
+        }
+
+    return passages, sources, evidence_id_mapping
+
+
+def _format_sources_section(sources: Sequence[Mapping[str, Any]]) -> str:
+    if not sources:
+        return ""
+
+    lines = ["Sources:"]
+    for source in sources:
+        details = []
+        metadata = source["metadata"]
+        for key, value in sorted(metadata.items()):
+            if value is not None and value != "":
+                details.append(f"{key}: {value}")
+        chunk_id = source.get("chunk_id")
+        if chunk_id is not None and chunk_id != "":
+            details.append(f"chunk_id: {chunk_id}")
+
+        line = f"[{source['evidence_id']}]"
+        if details:
+            line += " " + " | ".join(details)
+        else:
+            line += " Metadata unavailable."
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _response_content(response: Any) -> str | None:
+    if isinstance(response, Mapping):
+        message = response.get("message")
+    else:
+        message = getattr(response, "message", None)
+    if isinstance(message, Mapping):
+        content = message.get("content")
+    else:
+        content = getattr(message, "content", None)
+    return content if isinstance(content, str) else None
+
+
+def _remove_model_sources_section(answer: str) -> str:
+    source_heading = re.search(
+        r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?"
+        r"(?:\*\*sources:\*\*|\*\*sources\*\*|sources:|sources)[ \t]*$",
+        answer,
+    )
+    if source_heading is not None:
+        return answer[: source_heading.start()].rstrip()
+    return answer.strip()
+
+
+def _error_result(
+    evidence_status: str,
+    sources: list[dict[str, Any]],
+    evidence_id_mapping: dict[str, dict[str, Any]],
+    error: str,
+) -> GenerationResult:
+    return GenerationResult(
+        answer="",
+        evidence_status=evidence_status,
+        sources=sources,
+        evidence_id_mapping=evidence_id_mapping,
+        status="error",
+        error=error,
+    )
+
+
+def generate_answer(
+    question: str,
+    validated_evidence: Sequence[Mapping[str, Any]],
+    evidence_status: str | Enum,
+) -> GenerationResult:
+    """Generate an answer from validated evidence without performing retrieval.
+
+    The caller is responsible for passing only passages approved by its
+    evidence-validation step. Each passage should use the retrieval result
+    shape: ``text``, optional ``metadata``, and optional ``chunk_id``.
+    """
+    status = _normalize_status(evidence_status)
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("question must be a non-empty string.")
+
+    passages, sources, evidence_id_mapping = _prepare_evidence(validated_evidence)
+    if status != "INSUFFICIENT" and not passages:
+        raise ValueError(
+            f"{status} evidence status requires at least one validated passage."
+        )
+
+    source_section = _format_sources_section(sources)
+    if status == "INSUFFICIENT":
+        answer = INSUFFICIENT_EVIDENCE_MESSAGE
+        if source_section:
+            answer = f"{answer}\n\n{source_section}"
+        return GenerationResult(
+            answer=answer,
+            evidence_status=status,
+            sources=sources,
+            evidence_id_mapping=evidence_id_mapping,
+            status="refused",
+        )
+
+    user_prompt = build_user_prompt(question.strip(), passages, status)
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_prompt},
+    ]
+
+    try:
+        if OLLAMA_HOST is None:
+            response = ollama.chat(
+                model=OLLAMA_MODEL_NAME,
+                messages=messages,
+                options={"temperature": GENERATION_TEMPERATURE},
+                stream=GENERATION_STREAM,
+            )
+        else:
+            client = ollama.Client(host=OLLAMA_HOST)
+            response = client.chat(
+                model=OLLAMA_MODEL_NAME,
+                messages=messages,
+                options={"temperature": GENERATION_TEMPERATURE},
+                stream=GENERATION_STREAM,
+            )
+    except (httpx.HTTPError, ollama.ResponseError, ConnectionError) as error:
+        return _error_result(
+            status,
+            sources,
+            evidence_id_mapping,
+            f"Ollama generation request failed: {error}",
+        )
+
+    generated_answer = _response_content(response)
+    if generated_answer is None or not generated_answer.strip():
+        return _error_result(
+            status,
+            sources,
+            evidence_id_mapping,
+            "Ollama returned an empty or invalid response.",
+        )
+
+    answer = _remove_model_sources_section(generated_answer)
+    if not answer:
+        return _error_result(
+            status,
+            sources,
+            evidence_id_mapping,
+            "Ollama returned no answer before its Sources section.",
+        )
+
+    # This verifies citation ID syntax and membership, not semantic support.
+    citation_ids = set(re.findall(r"\[(S\d+)\]", answer))
+    allowed_ids = set(evidence_id_mapping)
+    if not citation_ids:
+        return _error_result(
+            status,
+            sources,
+            evidence_id_mapping,
+            "Ollama response did not include an inline evidence citation.",
+        )
+    unknown_ids = sorted(citation_ids - allowed_ids)
+    if unknown_ids:
+        return _error_result(
+            status,
+            sources,
+            evidence_id_mapping,
+            "Ollama response cited unknown evidence ID(s): "
+            + ", ".join(unknown_ids)
+            + ".",
+        )
+
+    if source_section:
+        answer = f"{answer}\n\n{source_section}"
+    return GenerationResult(
+        answer=answer,
+        evidence_status=status,
+        sources=sources,
+        evidence_id_mapping=evidence_id_mapping,
+        status="generated",
+    )
