@@ -1,0 +1,1 @@
+EMBEDDING_MODEL_NAME = "BAAI/bge-m3"
