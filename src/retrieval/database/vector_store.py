@@ -3,6 +3,9 @@
 from pathlib import Path
 
 import chromadb
+from chromadb.errors import ChromaError, NotFoundError
+
+from src.retrieval.errors import VectorStoreUnavailableError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -11,25 +14,44 @@ COLLECTION_NAME = "medical_documents"
 
 
 def get_collection() -> chromadb.Collection:
-    """Return the existing medical documents collection."""
+    """Return the existing medical documents collection.
+
+    Raises:
+        VectorStoreUnavailableError: the database directory or file is
+            missing, the ChromaDB client cannot be created, or the collection
+            cannot be opened. The original exception is kept as ``__cause__``.
+    """
     if not DATABASE_PATH.is_dir():
-        raise FileNotFoundError(
+        raise VectorStoreUnavailableError(
             f"ChromaDB database directory does not exist: {DATABASE_PATH}"
         )
 
     database_file = DATABASE_PATH / "chroma.sqlite3"
     if not database_file.is_file():
-        raise FileNotFoundError(
+        raise VectorStoreUnavailableError(
             f"ChromaDB database file does not exist: {database_file}"
         )
 
-    client = chromadb.PersistentClient(path=str(DATABASE_PATH))
+    try:
+        client = chromadb.PersistentClient(path=str(DATABASE_PATH))
+    except (ChromaError, ValueError) as error:
+        # ChromaDB reports configuration faults (for example a tenant that
+        # cannot be reached, or conflicting settings for the same path) as
+        # ValueError; keep them apart from caller-input ValueErrors.
+        raise VectorStoreUnavailableError(
+            f"Could not open the ChromaDB client at {DATABASE_PATH}: {error}"
+        ) from error
+
     try:
         return client.get_collection(name=COLLECTION_NAME)
-    except chromadb.errors.NotFoundError as error:
-        raise LookupError(
+    except NotFoundError as error:
+        raise VectorStoreUnavailableError(
             f"ChromaDB collection '{COLLECTION_NAME}' was not found "
             f"in {DATABASE_PATH}."
+        ) from error
+    except (ChromaError, ValueError) as error:
+        raise VectorStoreUnavailableError(
+            f"Could not open ChromaDB collection '{COLLECTION_NAME}': {error}"
         ) from error
 
 
