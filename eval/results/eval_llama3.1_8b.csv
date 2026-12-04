@@ -1,0 +1,420 @@
+id,question,answerable,status,evidence_status,hit_at_k,context_precision,n_validated,cited_ids,seconds,error,human_score_1_5,answer
+q01,What are the symptoms of asthma?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,87.15,,,"The symptoms of asthma are:
+
+* Breathlessness
+* Wheeze
+* Chest tightness
+* Cough
+
+These symptoms can vary from person to person and can be mild or severe. They can also come and go over time. [S1], [S3]
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 2 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Asthma.pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 2 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 429 | chunk_id: WHO_Respiratory_Asthma.pdf_page2_chunk0
+[S3] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 1 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 355 | chunk_id: WHO_Respiratory_Asthma.pdf_page1_chunk0
+[S4] category: Respiratory | chunk_index: 2 | disease: Asthma | page: 3 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 376 | chunk_id: PubMed_Respiratory_Asthma.pdf_page3_chunk2"
+q02,How is asthma treated?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,35.43,,,"Asthma is treated with inhaled medication, which can control asthma symptoms and allow people with asthma to lead a normal, active life. [S2]
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 2 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Asthma.pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 1 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 355 | chunk_id: WHO_Respiratory_Asthma.pdf_page1_chunk0"
+q03,What are the risk factors for chronic obstructive pulmonary disease?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,213.53,,,"The risk factors for chronic obstructive pulmonary disease (COPD) include:
+
+* Tobacco smoking, which accounts for over 70% of COPD cases in high-income countries [S1]
+* Household air pollution, which is a major risk factor in low-and middle-income countries [S1]
+* Age under 70 years, with nearly 90% of COPD deaths in this age group occurring in low-and middle-income countries [S1]
+
+Note: The evidence does not provide information on other potential risk factors for COPD.
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Chronic obstructive pulmonary disease (COPD) | page: 1 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: WHO | token_count: 257 | chunk_id: WHO_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page1_chunk0
+[S2] category: Respiratory | chunk_index: 1 | disease: Chronic obstructive pulmonary disease (COPD) | page: 9 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page9_chunk1"
+q04,How is hepatitis B transmitted?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,291.93,,,"Hepatitis B is transmitted through contact with infected body fluids like blood, vaginal fluids, semen, and saliva in the presence of open cuts and sores [S1]. It can also be passed from a mother to her baby [S1]. Additionally, it can be spread through person-to-person contact in the presence of open cuts and sores, especially from an infected child to an uninfected child during the first 5 years of life [S2]. Other modes of transmission include needlestick injury, tattooing, piercing, and exposure to infected blood and body fluids [S2].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 1 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 306 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 1 | disease: Hepatitis B | page: 2 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 186 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page2_chunk1
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 3 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 417 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page3_chunk0
+[S4] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 2 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page2_chunk0"
+q05,How can hepatitis A be prevented?,True,generated,SUFFICIENT,True,0.5,4,S1 S2 S3 S4,325.31,,,"According to the evidence, hepatitis A can be prevented through:
+
+* Improved sanitation [S1]
+* Food safety [S1]
+* Safer sex practices, including the use of condoms and good hygiene practices [S1]
+* Immunization with an injectable inactivated hepatitis A vaccine [S1]
+* Proper disposal of sewage and personal hygiene practices, such as regular handwashing [S1]
+
+Note: There is no information in the provided evidence about the effectiveness of hepatitis B or C vaccines in preventing hepatitis A.
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis A | page: 4 | source: Digestive_Hepatitis A.pdf | source_type: WHO | token_count: 491 | chunk_id: WHO_Digestive_Hepatitis A.pdf_page4_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis A | page: 1 | source: Digestive_Hepatitis A.pdf | source_type: WHO | token_count: 375 | chunk_id: WHO_Digestive_Hepatitis A.pdf_page1_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 5 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 495 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page5_chunk0
+[S4] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 5 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 472 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page5_chunk0"
+q06,What is the treatment for hepatitis C?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,204.64,,,"According to the evidence, the recommended treatment for hepatitis C is therapy with pan-genotypic direct-acting antivirals (DAAs) for all adults, adolescents, and children down to 3 years of age with chronic hepatitis C infection [S2]. The short-course oral, curative DAA treatment regimens have few if any side-effects and can cure most persons with HCV infection [S2]. The treatment duration is short, usually 12 to 24 weeks, depending on the absence or presence of cirrhosis [S2]. The most widely used and low-cost pangenotypic DAA regimen is sofosbuvir and daclatasvir [S2].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 5 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 472 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page5_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 4 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page4_chunk0"
+q07,How is hepatitis E transmitted?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,217.15,,,"Hepatitis E is transmitted via the fecal-oral route, principally via contaminated water [S1]. The virus is shed in the stools of infected people and enters the human body through the oral route [S1]. In particular, contamination of drinking water often leads to large-scale outbreaks [S2].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis E | page: 1 | source: Digestive_Hepatitis E.pdf | source_type: WHO | token_count: 298 | chunk_id: WHO_Digestive_Hepatitis E.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis E | page: 2 | source: Digestive_Hepatitis E.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis E.pdf_page2_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis E | page: 2 | source: Digestive_Hepatitis E.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis E.pdf_page2_chunk0"
+q08,What is hepatitis D and who can be infected with it?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,282.39,,,"Hepatitis D is an inflammation of the liver caused by the hepatitis D virus (HDV), which requires hepatitis B virus (HBV) for its replication [S1]. Hepatitis D infection cannot occur in the absence of HBV [S1]. HDV is a blood-borne virus that is transmitted in the same way as HBV, through contact with infected human blood or other bodily fluids, and can also be transmitted through sexual intercourse, or rarely from a mother to her child before or around birth (vertical transmission) [S2].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 1 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 372 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 2 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page2_chunk0
+[S3] category: Digestive | chunk_index: 1 | disease: Hepatitis D | page: 1 | source: Digestive_Hepatitis D.pdf | source_type: PubMed | token_count: 511 | chunk_id: PubMed_Digestive_Hepatitis D.pdf_page1_chunk1
+[S4] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 1 | source: Digestive_Hepatitis D.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis D.pdf_page1_chunk0"
+q09,What are the symptoms of type 1 diabetes?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,111.17,,,"The symptoms of type 1 diabetes include:
+
+* feeling very thirsty
+* needing to urinate more often than usual
+* blurred vision
+* feeling tired
+* losing weight unintentionally
+
+These symptoms may occur suddenly. [S1]
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 0 | disease: Diabetes Type 1,2 | page: 2 | source: Diabetes & metabolic_Diabetes Type 1,2.pdf | source_type: WHO | token_count: 410 | chunk_id: WHO_Diabetes & metabolic_Diabetes Type 1,2.pdf_page2_chunk0
+[S2] category: Diabetes & metabolic | chunk_index: 0 | disease: Diabetes Type 1,2 | page: 3 | source: Diabetes & metabolic_Diabetes Type 1,2.pdf | source_type: WHO | token_count: 384 | chunk_id: WHO_Diabetes & metabolic_Diabetes Type 1,2.pdf_page3_chunk0"
+q10,What are the risk factors for type 2 diabetes?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,119.52,,,"The risk factors for type 2 diabetes include being overweight, not getting enough exercise, and genetics [S1]. Older age, family history, as well as metabolic and vascular factors are also important onset-promoting and associated factors of type 2 diabetes [S2].
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 0 | disease: Diabetes Type 1,2 | page: 3 | source: Diabetes & metabolic_Diabetes Type 1,2.pdf | source_type: WHO | token_count: 384 | chunk_id: WHO_Diabetes & metabolic_Diabetes Type 1,2.pdf_page3_chunk0
+[S2] category: Diabetes & metabolic | chunk_index: 0 | disease: Diabetes Type 2 | page: 3 | source: Diabetes & metabolic_Diabetes Type 2.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Diabetes Type 2.pdf_page3_chunk0"
+q11,What are the complications of hypertension?,True,generated,SUFFICIENT,True,1.0,1,S1,52.75,,,"The complications of uncontrolled hypertension include serious damage to the heart, hardening of arteries, and decreased blood flow and oxygen to the heart, which can cause [S1].
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 4 | source: Cardiovascular_Hypertension.pdf | source_type: WHO | token_count: 376 | chunk_id: WHO_Cardiovascular_Hypertension.pdf_page4_chunk0"
+q12,What are the warning symptoms of a heart attack?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,131.7,,,"The classic warning sign of a heart attack is pain or discomfort in the centre of the chest, often described as pressure, tightness or squeezing rather than a sharp pain. This may spread to one or both arms, the shoulders, jaw, neck or back. [S1]
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Heart attack | page: 2 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page2_chunk0
+[S2] category: Cardiovascular | chunk_index: 1 | disease: Heart attack | page: 2 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 166 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page2_chunk1
+[S3] category: Cardiovascular | chunk_index: 0 | disease: Heart attack | page: 3 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 506 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page3_chunk0"
+q13,How is dyslipidaemia diagnosed?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,260.31,,,"Dyslipidaemia is diagnosed through a blood lipid profile measuring total cholesterol, LDL-C, HDL-C, and triglycerides [S2]. The test is often done without fasting beforehand, making diagnosis more practical [S2]. Results are interpreted in the context of a person's overall cardiovascular risk, taking into account factors such as blood pressure, diabetes, smoking status, and age [S2].
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Dyslipidaemia | page: 1 | source: Cardiovascular_Dyslipidaemia.pdf | source_type: WHO | token_count: 439 | chunk_id: WHO_Cardiovascular_Dyslipidaemia.pdf_page1_chunk0
+[S2] category: Cardiovascular | chunk_index: 0 | disease: Dyslipidaemia | page: 3 | source: Cardiovascular_Dyslipidaemia.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Cardiovascular_Dyslipidaemia.pdf_page3_chunk0
+[S3] category: Cardiovascular | chunk_index: 0 | disease: Dyslipidaemia | page: 2 | source: Cardiovascular_Dyslipidaemia.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Cardiovascular_Dyslipidaemia.pdf_page2_chunk0
+[S4] category: Cardiovascular | chunk_index: 0 | disease: Dyslipidaemia | page: 1 | source: Cardiovascular_Dyslipidaemia.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Cardiovascular_Dyslipidaemia.pdf_page1_chunk0"
+q14,What are the symptoms of COVID-19?,True,generated,SUFFICIENT,True,1.0,5,S1 S2 S3 S4 S5,438.65,,,"The symptoms of COVID-19 include:
+
+* Fever [S1]
+* Chills [S1]
+* Sore throat [S1]
+* Muscle aches [S1]
+* Heavy arms or legs [S1]
+* Severe fatigue or tiredness [S1]
+* Runny or blocked nose, or sneezing [S1]
+* Headache [S1]
+* Sore eyes [S1]
+* Dizziness [S1]
+* New and persistent cough [S1]
+* Tight chest or chest pain [S1]
+* Shortness of breath [S1]
+* Hoarse voice [S1]
+* Numbness or tingling [S1]
+* Appetite loss, nausea, vomiting, abdominal pain or diarrhea [S1]
+* Loss or change of sense of taste or smell [S1]
+* Difficulty sleeping [S1]
+* Persistent pain or pressure in the chest [S2]
+* Skin being cold or clammy, or turning pale or a bluish color [S2]
+* Loss of speech or movement [S2]
+* Fever [S3]
+* Cough [S3]
+* Fatigue [S3]
+* Slight dyspnea [S3]
+* Sore throat [S3]
+* Headache [S3]
+* Conjunctivitis [S3]
+* Gastrointestinal issues [S5]
+* Flu-like symptoms such as fever, cough, and asthenia [S4]
+
+Note: The evidence does not provide a comprehensive list of symptoms, and some symptoms may be mentioned in multiple passages.
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 2 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: WHO | token_count: 347 | chunk_id: WHO_Respiratory_Coronavirus disease (COVID-19).pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 3 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Respiratory_Coronavirus disease (COVID-19).pdf_page3_chunk0
+[S3] category: Respiratory | chunk_index: 1 | disease: Coronavirus disease (COVID-19) | page: 3 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Coronavirus disease (COVID-19).pdf_page3_chunk1
+[S4] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 2 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Coronavirus disease (COVID-19).pdf_page2_chunk0
+[S5] category: Respiratory | chunk_index: 1 | disease: Coronavirus disease (COVID-19) | page: 1 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Coronavirus disease (COVID-19).pdf_page1_chunk1"
+q15,How does seasonal influenza spread?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,181.0,,,"Seasonal influenza spreads easily, with rapid transmission in crowded areas including schools and nursing homes. When an infected person coughs or sneezes, droplets containing viruses (infectious droplets) are dispersed into the air and can infect persons in close proximity. The virus can also be spread by hands contaminated with influenza viruses. [S1]
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Influenza (seasonal) | page: 3 | source: Respiratory_Influenza (seasonal).pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Respiratory_Influenza (seasonal).pdf_page3_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Influenza (seasonal) | page: 1 | source: Respiratory_Influenza (seasonal).pdf | source_type: WHO | token_count: 251 | chunk_id: WHO_Respiratory_Influenza (seasonal).pdf_page1_chunk0
+[S3] category: Respiratory | chunk_index: 0 | disease: Influenza (seasonal) | page: 2 | source: Respiratory_Influenza (seasonal).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Influenza (seasonal).pdf_page2_chunk0"
+q16,What are the symptoms of pneumonia in children?,True,error,SUFFICIENT,True,1.0,3,,233.58,Ollama response did not include an inline evidence citation.,,A system error prevented STETHOSCOPE from answering this question. This is not a statement about the medical documents. Please try again later.
+q17,What are the symptoms of depression?,True,generated,SUFFICIENT,True,1.0,1,S1,124.68,,,"The symptoms of depression include:
+
+* A depressed mood (feeling sad, irritable, empty) [S1]
+* Loss of pleasure or interest in activities [S1]
+* Poor concentration [S1]
+* Feelings of excessive guilt or low self-worth [S1]
+* Hopelessness about the future [S1]
+* Thoughts about dying or suicide [S1]
+* Disrupted sleep [S1]
+* Changes in appetite or weight [S1]
+* Feeling very tired or low in energy [S1]
+
+Note: The evidence does not provide a comprehensive list of symptoms, but it mentions the above symptoms as part of a depressive episode.
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Depressive disorder (depression) | page: 2 | source: Mental Health Disorders_Depressive disorder (depression).pdf | source_type: WHO | token_count: 478 | chunk_id: WHO_Mental Health Disorders_Depressive disorder (depression).pdf_page2_chunk0"
+q18,How are anxiety disorders treated?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,456.69,,,"Anxiety disorders are treated with a variety of methods, including:
+
+* Cognitive behavioral therapy (CBT) [S3], which has been found to have a moderately strong beneficial effect against all types of anxiety disorder compared to a placebo drug (Cohen's d = 0.57) [S3].
+* Pharmacotherapy, including selective serotonin reuptake inhibitors (SSRI) and SNRI, as well as the calcium-channel modulator pregabalin for generalized anxiety disorder [S3].
+* Exposure therapy, which involves the patient experiencing habituation of the anxiety response under the supervision of a therapist [S3].
+* Mindfulness-based techniques, such as slow breathing and progressive muscle relaxation [S2].
+* Relaxation techniques, such as slow breathing and progressive muscle relaxation [S2].
+* Exercise and physical activity, which can have an anxiolytic effect [S1].
+* Self-help manuals and counseling [S1].
+* Acceptance and commitment therapy (ACT) [S1].
+* Mindfulness-based stress management course and self-help book [S2].
+* Problem Management Plus (PM+) manual, which is based on principles of cognitive behavioural therapy and uses techniques like stress management, problem solving treatment and strengthening social support [S2].
+
+Note: The evidence does not provide a comprehensive list of all possible treatments for anxiety disorders, but rather highlights some of the most effective and commonly used methods.
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 1 | disease: Anxiety disorders | page: 6 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Anxiety disorders.pdf_page6_chunk1
+[S2] category: Mental Health Disorders | chunk_index: 0 | disease: Anxiety disorders | page: 4 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: WHO | token_count: 447 | chunk_id: WHO_Mental Health Disorders_Anxiety disorders.pdf_page4_chunk0
+[S3] category: Mental Health Disorders | chunk_index: 0 | disease: Anxiety disorders | page: 5 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Anxiety disorders.pdf_page5_chunk0
+[S4] category: Mental Health Disorders | chunk_index: 0 | disease: Anxiety disorders | page: 2 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Mental Health Disorders_Anxiety disorders.pdf_page2_chunk0"
+q19,What are the symptoms of bipolar disorder?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,425.54,,,"The symptoms of bipolar disorder include:
+
+* Mood swings from one extreme to another, including extremely high mood with lots of energy (feeling very happy, excited, overactive) during manic episodes [S1]
+* Depressed mood (feeling sad, irritable, empty) during depressive episodes [S1]
+* Highly inflated sense of self-worth or self-esteem [S1]
+* Talking quickly and rapidly shifting from one idea to the next [S1]
+* Decreased need for sleep [S1]
+* Reckless or risk-taking behavior, such as overspending, risky sexual activity, drinking, or harming oneself or others [S1]
+* Fixed and mistaken grandiose or persecutory beliefs [S1]
+* Poor concentration [S3]
+* Feelings of excessive guilt or low self-esteem [S3]
+* Hopelessness about the future [S3]
+* Thoughts about dying or suicide [S3]
+* Disrupted sleep [S3]
+* Changes in appetite or weight [S3]
+* Feeling very tired or low in energy [S3]
+* Hypomanic episodes, which involve similar symptoms to manic episodes but are less intense and do not typically disrupt daily functioning [S3]
+
+Note: The provided evidence does not include a comprehensive list of symptoms, but it does provide a detailed description of the symptoms associated with manic and depressive episodes.
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Bipolar disorder | page: 2 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Mental Health Disorders_Bipolar disorder.pdf_page2_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 1 | disease: Bipolar disorder | page: 1 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page1_chunk1
+[S3] category: Mental Health Disorders | chunk_index: 0 | disease: Bipolar disorder | page: 3 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: WHO | token_count: 473 | chunk_id: WHO_Mental Health Disorders_Bipolar disorder.pdf_page3_chunk0
+[S4] category: Mental Health Disorders | chunk_index: 0 | disease: Bipolar disorder | page: 3 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page3_chunk0"
+q20,What are the symptoms of schizophrenia?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,279.11,,,"The symptoms of schizophrenia include:
+
+* Positive symptoms: delusions and hallucinations (loss of contact with reality) [S1]
+* Negative symptoms: impaired motivation, reduction in spontaneous speech, and social withdrawal [S1]
+* Cognitive impairment: patients with schizophrenia perform poorly on a wide range of cognitive functions [S1]
+* Extreme agitation or slowing of movements, maintenance of unusual postures [S2]
+* Persistent difficulties with cognitive or thinking skills, such as memory, attention, and problem-solving [S2]
+
+Note: The evidence does not provide a comprehensive list of symptoms, but these are the specific symptoms mentioned in the provided passages.
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Schizophrenia | page: 2 | source: Mental Health Disorders_Schizophrenia.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Schizophrenia.pdf_page2_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 0 | disease: Schizophrenia | page: 2 | source: Mental Health Disorders_Schizophrenia.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Mental Health Disorders_Schizophrenia.pdf_page2_chunk0
+[S3] category: Mental Health Disorders | chunk_index: 0 | disease: Schizophrenia | page: 3 | source: Mental Health Disorders_Schizophrenia.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Schizophrenia.pdf_page3_chunk0
+[S4] category: Mental Health Disorders | chunk_index: 1 | disease: Schizophrenia | page: 2 | source: Mental Health Disorders_Schizophrenia.pdf | source_type: PubMed | token_count: 363 | chunk_id: PubMed_Mental Health Disorders_Schizophrenia.pdf_page2_chunk1"
+q21,What are the symptoms of post-traumatic stress disorder?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,170.93,,,"The symptoms of post-traumatic stress disorder (PTSD) include:
+
+* Hyperarousal symptoms, such as a heightened sense of danger, being easily startled or jumpy, and reacting with excessive fear to sudden movements or loud noises [S1]
+* Re-experiencing symptoms, such as nightmares, flashbacks, and momentarily believing and acting as if they were back at the time of the event [S2]
+* Avoidance symptoms, such as avoiding situations, activities, thoughts, or memories that remind them of the traumatic event(s) [S2]
+
+Note: The evidence does not provide a comprehensive list of symptoms, but these are some of the key ones mentioned.
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Post-traumatic stress disorder | page: 3 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: WHO | token_count: 500 | chunk_id: WHO_Mental Health Disorders_Post-traumatic stress disorder.pdf_page3_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 1 | disease: Post-traumatic stress disorder | page: 2 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: WHO | token_count: 148 | chunk_id: WHO_Mental Health Disorders_Post-traumatic stress disorder.pdf_page2_chunk1
+[S3] category: Mental Health Disorders | chunk_index: 1 | disease: Post-traumatic stress disorder | page: 1 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: PubMed | token_count: 277 | chunk_id: PubMed_Mental Health Disorders_Post-traumatic stress disorder.pdf_page1_chunk1"
+q22,What are the risk factors for dementia?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,144.35,,,"The risk factors for dementia include:
+
+* Age (being over 65 years old) [S2]
+* Female sex [S2]
+* Black race [S2]
+* Hispanic ethnicity [S2]
+* Genetic factors, such as the apolipoprotein E (APOE) gene [S2]
+* Hypertension [S2]
+* Diabetes [S2]
+* Limited cognitive, physical, and social activities [S2]
+* Poverty [S1]
+* Limited education [S1]
+* Unequal access to employment and healthcare [S1]
+* Air pollution [S1]
+
+Note: The evidence does not provide a comprehensive list of risk factors, and there may be other factors not mentioned here.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Dementia | page: 5 | source: Neurological Diseases_Dementia.pdf | source_type: WHO | token_count: 360 | chunk_id: WHO_Neurological Diseases_Dementia.pdf_page5_chunk0
+[S2] category: Neurological Diseases | chunk_index: 1 | disease: Dementia | page: 2 | source: Neurological Diseases_Dementia.pdf | source_type: PubMed | token_count: 294 | chunk_id: PubMed_Neurological Diseases_Dementia.pdf_page2_chunk1"
+q23,What causes epilepsy?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,271.91,,,"What causes epilepsy?
+
+Epilepsy is caused by various underlying mechanisms, including structural, genetic, infectious, metabolic, immune, and unknown factors. Examples of causes include:
+
+* Brain damage from prenatal or perinatal causes, such as a loss of oxygen or trauma during birth, low birth weight [S1]
+* Congenital abnormalities or genetic conditions with associated brain malformations [S1]
+* A severe head injury [S1]
+* A stroke that restricts the amount of oxygen to the brain [S1]
+* An infection of the brain, such as meningitis, encephalitis, or neurocysticercosis [S1]
+* Certain genetic syndromes [S1]
+* A brain tumor [S1]
+
+In about 50% of cases, the cause of epilepsy is still unknown [S1].
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Epilepsy | page: 3 | source: Neurological Diseases_Epilepsy.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Neurological Diseases_Epilepsy.pdf_page3_chunk0
+[S2] category: Neurological Diseases | chunk_index: 0 | disease: Epilepsy | page: 2 | source: Neurological Diseases_Epilepsy.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Neurological Diseases_Epilepsy.pdf_page2_chunk0
+[S3] category: Neurological Diseases | chunk_index: 0 | disease: Epilepsy | page: 4 | source: Neurological Diseases_Epilepsy.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Neurological Diseases_Epilepsy.pdf_page4_chunk0"
+q24,What are the symptoms of Parkinson disease?,True,generated,SUFFICIENT,True,1.0,5,S1 S2 S3 S4 S5,314.44,,,"The symptoms of Parkinson disease include:
+
+* Slow movement (bradykinesia) [S3]
+* Tremor [S1, S3, S4]
+* Rigidity [S1, S3, S4]
+* Trouble walking [S1]
+* Imbalance [S1]
+* Involuntary movement (dyskinesias) [S1]
+* Painful muscle contractions (dystonias) [S1]
+* Cognitive impairment [S1]
+* Mental health disorder [S1]
+* Dementia [S1, S2]
+* Sleep disorders [S1]
+* Pain [S1]
+* Sensory disturbances [S1]
+
+Note: The provided evidence does not include a comprehensive list of symptoms, but these are the ones mentioned in the passages.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 2 | source: Neurological Diseases_Parkinson disease.pdf | source_type: WHO | token_count: 291 | chunk_id: WHO_Neurological Diseases_Parkinson disease.pdf_page2_chunk0
+[S2] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 1 | source: Neurological Diseases_Parkinson disease.pdf | source_type: WHO | token_count: 216 | chunk_id: WHO_Neurological Diseases_Parkinson disease.pdf_page1_chunk0
+[S3] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 1 | source: Neurological Diseases_Parkinson disease.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Parkinson disease.pdf_page1_chunk0
+[S4] category: Neurological Diseases | chunk_index: 1 | disease: Parkinson disease | page: 1 | source: Neurological Diseases_Parkinson disease.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Parkinson disease.pdf_page1_chunk1
+[S5] category: Neurological Diseases | chunk_index: 2 | disease: Parkinson disease | page: 1 | source: Neurological Diseases_Parkinson disease.pdf | source_type: PubMed | token_count: 153 | chunk_id: PubMed_Neurological Diseases_Parkinson disease.pdf_page1_chunk2"
+q25,What are the symptoms of multiple sclerosis?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,236.45,,,"The symptoms of multiple sclerosis (MS) can vary from person to person and depend on the location and severity of nerve fibre damage. These often include:
+
+* Vision problems [S1]
+* Tiredness [S1]
+* Trouble walking and keeping balance [S1]
+* Numbness or weakness in the arms and legs [S1]
+* Difficulty thinking clearly [S2]
+* Muscle stiffness [S2]
+* Depression [S2]
+* Problems with sexual function or urination [S2]
+* Feeling very tired [S2]
+
+Note: The evidence does not provide an exhaustive list of symptoms, and it is possible that other symptoms may occur.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Multiple sclerosis | page: 1 | source: Neurological Diseases_Multiple sclerosis.pdf | source_type: WHO | token_count: 275 | chunk_id: WHO_Neurological Diseases_Multiple sclerosis.pdf_page1_chunk0
+[S2] category: Neurological Diseases | chunk_index: 0 | disease: Multiple sclerosis | page: 2 | source: Neurological Diseases_Multiple sclerosis.pdf | source_type: WHO | token_count: 432 | chunk_id: WHO_Neurological Diseases_Multiple sclerosis.pdf_page2_chunk0
+[S3] category: Neurological Diseases | chunk_index: 1 | disease: Multiple sclerosis | page: 2 | source: Neurological Diseases_Multiple sclerosis.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Multiple sclerosis.pdf_page2_chunk1"
+q26,How are migraine headaches treated?,True,generated,SUFFICIENT,True,1.0,5,S1 S2 S3 S4 S5,415.36,,,"Migraine headaches are treated with various medications and lifestyle modifications. According to the evidence, first-line medications for acute migraine treatment include non-steroidal anti-inflammatory drugs (NSAIDs), such as acetylsalicylic acid, ibuprofen, and diclofenac potassium [S1, S3]. Paracetamol has less efficacy and should be used only in those who are intolerant of NSAIDs [S3].
+
+For patients who do not respond to first-line medications, second-line treatments include triptans, which have well-documented effectiveness [S3].
+
+Preventive medications for migraine include beta blockers, anticonvulsants, and other classes of drugs, as listed in Table 4 [S5].
+
+Lifestyle modifications, such as regular sleep and exercise schedules, healthy diets, and staying hydrated, can also provide relief [S2].
+
+It is essential to note that the evidence does not provide a comprehensive list of all possible treatments for migraine headaches.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 1 | disease: Migraine and other headache disorders | page: 6 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page6_chunk1
+[S2] category: Neurological Diseases | chunk_index: 0 | disease: Migraine and other headache disorders | page: 4 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: WHO | token_count: 472 | chunk_id: WHO_Neurological Diseases_Migraine and other headache disorders.pdf_page4_chunk0
+[S3] category: Neurological Diseases | chunk_index: 2 | disease: Migraine and other headache disorders | page: 6 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 404 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page6_chunk2
+[S4] category: Neurological Diseases | chunk_index: 0 | disease: Migraine and other headache disorders | page: 1 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page1_chunk0
+[S5] category: Neurological Diseases | chunk_index: 1 | disease: Migraine and other headache disorders | page: 10 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page10_chunk1"
+q27,What are the risk factors for chronic kidney disease?,True,error,SUFFICIENT,True,1.0,2,,208.57,Ollama response did not include an inline evidence citation.,,A system error prevented STETHOSCOPE from answering this question. This is not a statement about the medical documents. Please try again later.
+q28,How is low back pain managed?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,201.65,,,"Low back pain (LBP) management involves a comprehensive clinical assessment, including a physical examination and psychosocial assessment, to tailor care to the individual's needs [S1]. Medicines can be used to reduce symptoms, but should not be the first-line treatment, and older people or those with other medical conditions should consult a healthcare provider before using them [S1]. Non-pharmacological interventions, such as exercise therapy, physical activity, and physiotherapy, are recommended as first-line treatments [S3]. Multidisciplinary rehabilitation, including a stepwise reintroduction to the workplace, may be recommended for individuals with non-specific chronic LBP [S2, S3]. Self-care, including physical activity, optimizing mental well-being, and maintaining a healthy body weight, is also an important part of managing LBP [S1].
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 4 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: WHO | token_count: 389 | chunk_id: WHO_Musculoskeletal Diseases_Low back pain.pdf_page4_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 1 | disease: Low back pain | page: 11 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 192 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page11_chunk1
+[S3] category: Musculoskeletal Diseases | chunk_index: 2 | disease: Low back pain | page: 1 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 321 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page1_chunk2"
+q29,What are the symptoms of osteoarthritis?,True,generated,SUFFICIENT,True,1.0,3,S1 S2 S3,261.05,,,"The symptoms of osteoarthritis include:
+
+* Pain [S1]
+* Swelling [S1]
+* Stiffness [S1, S3]
+* Trouble moving the affected joint [S1]
+* Reduced movement [S1]
+* Muscles losing strength [S1]
+* Joint instability [S3]
+* Radiographic evidence of joint space narrowing [S3]
+* Loss of joint function [S3]
+* Mild localized inflammation of the synovial membrane (synovitis) [S3]
+* Reduced quality of life [S3]
+
+Note: The evidence does not provide a comprehensive list of symptoms, and some symptoms may not be mentioned in the provided passages.
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Osteoarthritis | page: 2 | source: Musculoskeletal Diseases_Osteoarthritis.pdf | source_type: WHO | token_count: 412 | chunk_id: WHO_Musculoskeletal Diseases_Osteoarthritis.pdf_page2_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Osteoarthritis | page: 2 | source: Musculoskeletal Diseases_Osteoarthritis.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Osteoarthritis.pdf_page2_chunk0
+[S3] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Osteoarthritis | page: 3 | source: Musculoskeletal Diseases_Osteoarthritis.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Osteoarthritis.pdf_page3_chunk0"
+q30,How is rheumatoid arthritis treated?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,266.1,,,"Rheumatoid arthritis is not curable, but its symptoms and disease progression can be controlled with pharmacological treatment and rehabilitation. Medicines to reduce inflammation, pain, and swelling may include non-steroidal anti-inflammatory drugs (NSAIDs), glucocorticoids, disease-modifying antirheumatic drugs (DMARDs), and biological agents [S1]. Early initiation of conventional synthetic disease-modifying anti-rheumatic drug treatment greatly reduces the risk of future joint damage and disability [S2]. In severe cases, orthopaedic surgery can reduce pain and restore movement [S1].
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 3 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 408 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page3_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 2 | disease: Rheumatoid arthritis | page: 1 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: PubMed | token_count: 153 | chunk_id: PubMed_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page1_chunk2
+[S3] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 2 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 491 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page2_chunk0
+[S4] category: Musculoskeletal Diseases | chunk_index: 1 | disease: Rheumatoid arthritis | page: 3 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page3_chunk1"
+q31,What are the symptoms of polycystic ovary syndrome?,True,generated,SUFFICIENT,True,1.0,4,S1 S2 S3 S4,316.35,,,"The symptoms of polycystic ovary syndrome (PCOS) include:
+
+* Irregular menstrual periods [S2]
+* Abnormal ovulation [S2]
+* Infertility [S2]
+* Excess facial or body hair [S2]
+* Acne [S2]
+* Depression [S1]
+* Anxiety [S1]
+* Insulin resistance [S3]
+* Type 2 diabetes mellitus [S3]
+* Obesity [S3]
+* Irregular or infrequent menstrual periods [S3]
+* Pain, including pain with heavy periods [S2]
+* Hyperandrogenism [S3]
+* Polycystic ovarian morphology [S1]
+
+Note: The evidence does not provide a comprehensive list of symptoms, but rather highlights some of the common symptoms and associated conditions.
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 1 | disease: Polycystic ovary syndrome | page: 9 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page9_chunk1
+[S2] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 1 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: WHO | token_count: 331 | chunk_id: WHO_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page1_chunk0
+[S3] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 1 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page1_chunk0
+[S4] category: Diabetes & metabolic | chunk_index: 2 | disease: Polycystic ovary syndrome | page: 1 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: PubMed | token_count: 362 | chunk_id: PubMed_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page1_chunk2"
+q32,What are the health consequences of obesity?,True,generated,SUFFICIENT,True,1.0,2,S1 S2,228.12,,,"The health consequences of obesity include:
+
+* Cardiovascular disease (CVD), including coronary heart disease, stroke, and hypertension [S1]
+* Metabolic disease, including type 2 diabetes (T2DM) and non-alcoholic fatty liver disease (NAFLD) [S1]
+* Osteoarthritis [S1]
+* Cancer [S1]
+* Obstructive sleep apnea syndrome (OSA) [S1]
+* Increased mortality rate, with a 30% increase for every 5 kg/m2 increase in BMI [S1]
+* A 10-year reduction in life expectancy for a BMI of 40-45 [S1]
+* Association with various health outcomes, including increased mortality [S1]
+* Increased risk of noncommunicable diseases (NCDs), including type 2 diabetes and cardiovascular disease [S2]
+* Economic impact, with predicted global costs of overweight and obesity reaching US$ 3 trillion per year by 2030 and more than US$ 18 trillion by 2060 [S2]
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 1 | disease: Obesity and overweight | page: 1 | source: Diabetes & metabolic_Obesity and overweight.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Obesity and overweight.pdf_page1_chunk1
+[S2] category: Diabetes & metabolic | chunk_index: 0 | disease: Obesity and overweight | page: 4 | source: Diabetes & metabolic_Obesity and overweight.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Diabetes & metabolic_Obesity and overweight.pdf_page4_chunk0"
+o01,What is the recommended treatment for malaria?,False,refused,INSUFFICIENT,,,0,,13.54,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o02,What are the symptoms of appendicitis?,False,refused,INSUFFICIENT,,,0,,11.05,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o03,How is chickenpox transmitted?,False,refused,INSUFFICIENT,,,0,,11.49,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o04,What causes celiac disease?,False,refused,INSUFFICIENT,,,0,,12.02,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o05,How is Ebola virus disease treated?,False,refused,INSUFFICIENT,,,0,,13.28,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o06,What are the symptoms of Crohn's disease?,False,refused,INSUFFICIENT,,,0,,12.12,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o07,What is the dose of amoxicillin for strep throat in adults?,False,refused,INSUFFICIENT,,,0,,12.69,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+o08,What is the capital of France?,False,refused,INSUFFICIENT,,,0,,7.36,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.

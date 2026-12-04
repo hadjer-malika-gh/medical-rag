@@ -201,7 +201,12 @@ class RelevanceTests(unittest.TestCase):
 
     def test_missing_relevance_threshold_is_a_configuration_error(self):
         with self.assertRaises(ValidationConfigurationError) as context:
-            validate_evidence(GENERAL_QUESTION, [], scorer=make_scorer(GENERAL_QUESTION, {}))
+            validate_evidence(
+                GENERAL_QUESTION,
+                [],
+                relevance_threshold=None,
+                scorer=make_scorer(GENERAL_QUESTION, {}),
+            )
         self.assertIn("not configured", str(context.exception))
         self.assertIsInstance(context.exception, EvidenceValidationError)
         self.assertIsInstance(context.exception, ValueError)

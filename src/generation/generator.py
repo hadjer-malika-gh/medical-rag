@@ -95,6 +95,20 @@ def _prepare_evidence(
     return passages, sources, evidence_id_mapping
 
 
+# A citation is a bracket holding one or more evidence IDs: "[S1]" or a group
+# such as "[S1, S3]" / "[S1; S2]". Groups must be parsed too, otherwise an
+# invented ID inside a group would escape the unknown-ID check.
+_CITATION_GROUP = re.compile(r"\[\s*(S\d+(?:\s*[,;]\s*S\d+)*)\s*\]")
+
+
+def extract_citation_ids(answer: str) -> set[str]:
+    """Return every evidence ID cited inline, including grouped citations."""
+    ids: set[str] = set()
+    for group in _CITATION_GROUP.findall(answer):
+        ids.update(part.strip() for part in re.split(r"[,;]", group))
+    return ids
+
+
 def _format_sources_section(sources: Sequence[Mapping[str, Any]]) -> str:
     if not sources:
         return ""
@@ -241,7 +255,7 @@ def generate_answer(
         )
 
     # This verifies citation ID syntax and membership, not semantic support.
-    citation_ids = set(re.findall(r"\[(S\d+)\]", answer))
+    citation_ids = extract_citation_ids(answer)
     allowed_ids = set(evidence_id_mapping)
     if not citation_ids:
         return _error_result(

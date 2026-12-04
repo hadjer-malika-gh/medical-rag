@@ -187,6 +187,23 @@ class GenerationTests(unittest.TestCase):
         self.assertIn("unknown evidence ID", result.error)
 
     @patch("src.generation.generator.ollama.chat")
+    def test_grouped_citation_is_accepted(self, chat) -> None:
+        chat.return_value = {"message": {"content": "Symptoms A and B [S1, S2]."}}
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(result.status, "generated")
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_unknown_id_inside_grouped_citation_is_rejected(self, chat) -> None:
+        chat.return_value = {"message": {"content": "Claim [S1; S7]."}}
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(result.status, "error")
+        self.assertIn("S7", result.error)
+
+    @patch("src.generation.generator.ollama.chat")
     def test_missing_citation_is_rejected(self, chat) -> None:
         chat.return_value = {"message": {"content": "Unsupported uncited claim."}}
 
