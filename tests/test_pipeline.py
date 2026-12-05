@@ -41,7 +41,7 @@ def generator(question, evidence, status):
     return GenerationResult("Wheezing [S1].", status, [{"source": "Asthma.pdf"}], {}, "generated")
 
 
-def run(**overrides):
+def run(on_token=None, **overrides):
     stages = dict(
         embedder=embedder,
         retriever=retriever,
@@ -49,7 +49,7 @@ def run(**overrides):
         generator=generator,
     )
     stages.update(overrides)
-    return answer_question("What are the symptoms of asthma?", **stages)
+    return answer_question("What are the symptoms of asthma?", on_token=on_token, **stages)
 
 
 class PipelineTests(unittest.TestCase):
@@ -104,6 +104,16 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((result.status, result.stage), ("error", "generation"))
         self.assertEqual(result.evidence_status, "SUFFICIENT")
         self.assertIn("ollama down", result.error)
+
+    def test_on_token_is_forwarded_to_generator(self):
+        seen = []
+
+        def streaming_generator(question, evidence, status, on_token=None):
+            on_token("draft")
+            return generator(question, evidence, status)
+
+        run(generator=streaming_generator, on_token=seen.append)
+        self.assertEqual(seen, ["draft"])
 
     def test_top_k_and_validation_kwargs_are_forwarded(self):
         seen = {}

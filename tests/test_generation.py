@@ -187,6 +187,42 @@ class GenerationTests(unittest.TestCase):
         self.assertIn("unknown evidence ID", result.error)
 
     @patch("src.generation.generator.ollama.chat")
+    def test_streaming_reports_drafts_and_validates_full_answer(self, chat) -> None:
+        chat.return_value = iter(
+            [{"message": {"content": "Symptom A "}}, {"message": {"content": "[S1]."}}]
+        )
+        drafts = []
+
+        result = generate_answer(
+            "Question?", self.evidence[:1], "SUFFICIENT", on_token=drafts.append
+        )
+
+        self.assertEqual(drafts, ["Symptom A ", "Symptom A [S1]."])
+        self.assertEqual(result.status, "generated")
+        self.assertTrue(chat.call_args.kwargs["stream"])
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_streamed_answer_without_citation_is_still_rejected(self, chat) -> None:
+        chat.return_value = iter([{"message": {"content": "Uncited claim."}}])
+
+        result = generate_answer(
+            "Question?", self.evidence[:1], "SUFFICIENT", on_token=lambda _: None
+        )
+
+        self.assertEqual(result.status, "error")
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_request_caps_length_and_keeps_model_loaded(self, chat) -> None:
+        chat.return_value = {"message": {"content": "Claim [S1]."}}
+
+        generate_answer("Question?", self.evidence[:1], "SUFFICIENT")
+
+        kwargs = chat.call_args.kwargs
+        self.assertIn("num_predict", kwargs["options"])
+        self.assertIn("keep_alive", kwargs)
+        self.assertFalse(kwargs["stream"])
+
+    @patch("src.generation.generator.ollama.chat")
     def test_grouped_citation_is_accepted(self, chat) -> None:
         chat.return_value = {"message": {"content": "Symptoms A and B [S1, S2]."}}
 

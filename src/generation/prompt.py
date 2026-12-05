@@ -21,7 +21,9 @@ missing information using general knowledge, prior training, or assumptions.
 Distinguish what the evidence says from uncertainty, and do not present
 uncertainty as fact.
 If the evidence is insufficient to answer, say so plainly and do not guess.
-Keep the answer concise. STETHOSCOPE provides educational information and does
+Keep the answer concise: at most about 120 words, as a short bulleted list or
+two to four sentences. No introduction, no restating the question, and no
+closing notes beyond what the evidence states. STETHOSCOPE provides educational information and does
 not replace advice from a qualified healthcare professional.
 """
 

@@ -4,7 +4,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 import httpx
 import ollama
@@ -12,7 +12,9 @@ import ollama
 from src.generation.config import (
     GENERATION_STREAM,
     GENERATION_TEMPERATURE,
+    MAX_ANSWER_TOKENS,
     OLLAMA_HOST,
+    OLLAMA_KEEP_ALIVE,
     OLLAMA_MODEL_NAME,
 )
 from src.generation.prompt import SYSTEM_PROMPT, build_user_prompt
@@ -145,6 +147,33 @@ def _response_content(response: Any) -> str | None:
     return content if isinstance(content, str) else None
 
 
+def _chat(
+    messages: list[dict[str, str]],
+    on_token: Callable[[str], None] | None = None,
+) -> str | None:
+    """Call Ollama and return the answer text (streamed when on_token is set)."""
+    chat = ollama.chat if OLLAMA_HOST is None else ollama.Client(host=OLLAMA_HOST).chat
+    kwargs = {
+        "model": OLLAMA_MODEL_NAME,
+        "messages": messages,
+        "options": {
+            "temperature": GENERATION_TEMPERATURE,
+            "num_predict": MAX_ANSWER_TOKENS,
+        },
+        "keep_alive": OLLAMA_KEEP_ALIVE,
+    }
+    if on_token is None:
+        return _response_content(chat(stream=GENERATION_STREAM, **kwargs))
+
+    parts: list[str] = []
+    for chunk in chat(stream=True, **kwargs):
+        piece = _response_content(chunk)
+        if piece:
+            parts.append(piece)
+            on_token("".join(parts))
+    return "".join(parts)
+
+
 def _remove_model_sources_section(answer: str) -> str:
     source_heading = re.search(
         r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?"
@@ -176,12 +205,18 @@ def generate_answer(
     question: str,
     validated_evidence: Sequence[Mapping[str, Any]],
     evidence_status: str | Enum,
+    on_token: Callable[[str], None] | None = None,
 ) -> GenerationResult:
     """Generate an answer from validated evidence without performing retrieval.
 
     The caller is responsible for passing only passages approved by its
     evidence-validation step. Each passage should use the retrieval result
     shape: ``text``, optional ``metadata``, and optional ``chunk_id``.
+
+    If ``on_token`` is given, the answer is streamed and ``on_token`` receives
+    the text generated so far after each chunk. Streamed text is a draft: the
+    citation checks run only on the complete answer, and the returned
+    ``GenerationResult`` is the only validated outcome.
     """
     status = _normalize_status(evidence_status)
     if not isinstance(question, str) or not question.strip():
@@ -213,21 +248,7 @@ def generate_answer(
     ]
 
     try:
-        if OLLAMA_HOST is None:
-            response = ollama.chat(
-                model=OLLAMA_MODEL_NAME,
-                messages=messages,
-                options={"temperature": GENERATION_TEMPERATURE},
-                stream=GENERATION_STREAM,
-            )
-        else:
-            client = ollama.Client(host=OLLAMA_HOST)
-            response = client.chat(
-                model=OLLAMA_MODEL_NAME,
-                messages=messages,
-                options={"temperature": GENERATION_TEMPERATURE},
-                stream=GENERATION_STREAM,
-            )
+        generated_answer = _chat(messages, on_token)
     except (httpx.HTTPError, ollama.ResponseError, ConnectionError) as error:
         return _error_result(
             status,
@@ -236,7 +257,6 @@ def generate_answer(
             f"Ollama generation request failed: {error}",
         )
 
-    generated_answer = _response_content(response)
     if generated_answer is None or not generated_answer.strip():
         return _error_result(
             status,

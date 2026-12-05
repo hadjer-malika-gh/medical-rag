@@ -63,9 +63,13 @@ distance and MedCPT scores.
 
 ## Evaluation
 
-`eval/questions.jsonl` holds 40 questions: 32 answerable from the corpus
-(labelled with the expected disease) and 8 out-of-scope ones (malaria,
-appendicitis, Ebola, a drug dose, a non-medical question...).
+The evaluation uses the repository's question set,
+`data/processed/30_questions.json` (from notebook 05): 30 questions, one per
+disease area, each with an `expected_disease`, a `category` and the
+`expected_information` an answer should contain. All 30 are answerable from
+the corpus. `eval/question_set.py` loads it and maps the short disease names
+to the index metadata (for example `COPD` -> `Chronic obstructive pulmonary
+disease (COPD)`).
 
 Calibrate the MedCPT relevance threshold (writes `eval/results/calibration.json`):
 
@@ -73,65 +77,93 @@ Calibrate the MedCPT relevance threshold (writes `eval/results/calibration.json`
 venv\Scripts\python.exe eval\calibrate_threshold.py
 ```
 
-Run the full pipeline on every question (writes `eval/results/eval_<model>.*`):
+Run the full pipeline on every question (writes `eval/results/eval_<model>.*`,
+resumes if interrupted):
 
 ```powershell
 venv\Scripts\python.exe eval\run_evaluation.py --model llama3.1:8b
 ```
 
 Reported metrics: retrieval hit@5, context precision (share of validated
-passages from the expected disease), answer rate, false refusal rate,
-correct refusal rate on out-of-scope questions, error rate and citations per
-answer. The CSV has a `human_score_1_5` column for manual rating.
+passages from the expected disease), answer rate, false refusal rate, error
+rate and citations per answer. The CSV has a `human_score_1_5` column for
+manual rating. Faithfulness and LLM-judged context precision come from RAGAS
+(below).
 
-### Threshold calibration
+The set has no out-of-scope questions, so it cannot measure whether the
+system correctly refuses questions the documents do not cover.
 
-| Threshold | Recall (relevant kept) | False-positive rate | Precision |
+### Threshold calibration (30 repository questions, top-5)
+
+| Threshold | Recall (relevant pairs kept) | False-positive rate | Precision |
 |---|---|---|---|
-| -3.1 (best Youden J) | 0.95 | 0.11 | 0.96 |
-| **2.0 (chosen)** | **0.80** | **0.03** | **0.99** |
+| 3.8 (best Youden J) | 0.48 | 0.00 | 1.00 |
+| **2.0 (used)** | **0.54** | **0.10** | **0.99** |
 
-At -3.1 an out-of-scope dosage question scored 1.4 against a pneumonia
-passage and would pass. 2.0 rejects every out-of-scope pair, which favours
-safety. Only one passage per question has to pass, so the lower recall
-costs few answers.
+The 2.0 threshold was chosen earlier for safety. It rejected an
+out-of-scope dosage question that scored 1.4 against a pneumonia passage.
+On this set almost all retrieved passages come from the right disease, so
+there are very few negatives (about 10 pairs; a 0.10 rate is one pair).
+That is too few to move the threshold. Only one passage per question has to
+pass, so a pair recall of 0.54 still lets most questions be answered.
 
 ### Results (llama3.1:8b, top-5, threshold 2.0)
 
-| Metric | Value |
-|---|---|
-| Retrieval hit@5 (answerable) | 1.00 (32/32) |
-| Context precision (validated passages) | 0.98 |
-| Answer rate (answerable) | 0.94 (30/32) |
-| False refusal rate (answerable) | 0.00 |
-| Correct refusal rate (out-of-scope) | 1.00 (8/8) |
-| System error rate | 0.05 (2/40) |
-| Cited sources per answer | 3.2 |
-| Mean time per question (CPU) | 190 s |
+PIPELINE_RESULTS_PLACEHOLDER
 
-Error analysis:
+### RAGAS faithfulness and context precision
 
-- **q16, q27 (errors):** the model wrote grouped citations such as
-  `[S1, S3]`, which the citation check did not recognise, so it rejected
-  the answer. The parser now accepts groups and still rejects unknown IDs
-  inside them (`tests/test_generation.py`). On a re-run, q16's raw
-  output used `[S1, S3]` (accepted by the new parser) and q27 used single
-  `[S1]` citations and passed.
-- **q05 (context precision 0.50):** "How can hepatitis A be prevented?"
-  also kept hepatitis B/C prevention passages. These discuss hepatitis in
-  general, so they are arguably related, but the answer can mix in facts
-  about other hepatitis types.
-- **Out-of-scope:** every out-of-scope question was refused at the
-  validation stage, so the LLM was never called.
+`eval/ragas_evaluation.py` scores every generated answer from
+`eval_<model>.jsonl` with two RAGAS 0.4 metrics computed by a judge LLM:
 
-Per-question details are in `eval/results/summary_llama3.1_8b.md` and
-`eval/results/eval_llama3.1_8b.csv`; rate each answer in the CSV's
+- **Faithfulness:** the judge splits the answer into atomic statements and
+  checks each one against the validated passages the generator was given.
+  Score = supported statements / all statements.
+- **Context precision** (`ContextPrecisionWithoutReference`): for each of
+  the top-5 retrieved passages, in rank order, the judge decides whether it
+  was useful for the answer. Score = average precision of that ranking.
+
+Refusals and errors have no answer to judge and are skipped. The script
+rebuilds the passages by re-running retrieval and validation (no
+generation), saves after every answer and resumes if interrupted.
+
+```powershell
+# Recommended: hosted judge, a few minutes for the whole set
+$env:OPENAI_API_KEY = "<your key>"
+venv\Scripts\python.exe eval\ragas_evaluation.py --judge-provider openai --judge-model gpt-4o-mini
+
+# Fully local (slow: about 8 minutes per answer on this laptop's CPU)
+venv\Scripts\python.exe eval\ragas_evaluation.py --judge-provider ollama --judge-model llama3.2:3b
+```
+
+`--judge-provider groq` (free tier, `GROQ_API_KEY`) also works. Local judges
+use Ollama's JSON-schema structured output; without it llama3.2:3b echoed
+the schema instead of answering. llama3.1:8b as a local judge took about 10
+minutes per call (around 7 calls per answer), and it would also be grading
+its own answers.
+
+RAGAS_RESULTS_PLACEHOLDER
+
+### Model comparison
+
+The earlier llama3.1:8b vs llama3.2:3b comparison used a different question
+set and has to be re-run on the 30 repository questions. On that earlier
+run, the 3b model was about twice as fast but often wrote answers without
+citations, which the citation check blocks. To evaluate another generator:
+
+```powershell
+venv\Scripts\python.exe eval\run_evaluation.py --model llama3.2:3b
+venv\Scripts\python.exe eval\ragas_evaluation.py --model llama3.2:3b --judge-provider openai
+```
+
+Per-question details are in `eval/results/summary_<model>.md` and
+`eval/results/eval_<model>.csv`; rate each answer in the CSV's
 `human_score_1_5` column.
 
 ## Tests
 
 ```powershell
-venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration
+venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation
 ```
 
 ## Project layout
@@ -150,8 +182,10 @@ tests/                      unit and integration tests
 
 ## Limitations
 
-- Generation on CPU takes 2-6 minutes per answer with llama3.1:8b.
+- Generation on CPU takes 2-6 minutes per answer with llama3.1:8b (about
+  half that with llama3.2:3b, which cites far less reliably).
 - Citation checks verify that cited IDs exist, not that each claim is
-  semantically supported (faithfulness still needs RAGAS or human review).
+  semantically supported; that is measured offline by the RAGAS
+  faithfulness score, whose quality depends on the judge model.
 - Aspect detection is rule-based (keywords), so unusual phrasings can be
   misclassified.

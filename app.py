@@ -10,6 +10,9 @@ and a running Ollama server with the generation model pulled
 
 from __future__ import annotations
 
+import queue
+import threading
+
 import gradio as gr
 
 from src.generation.generator import extract_citation_ids
@@ -109,15 +112,50 @@ def _evidence_markdown(result: PipelineResult) -> str:
     return "\n\n".join(blocks)
 
 
-def ask(question: str):
-    """Gradio callback: run the pipeline and format every output panel."""
-    if not question or not question.strip():
-        return "Please enter a question.", "", [], ""
-    result = answer_question(question)
+def _final_outputs(result: PipelineResult):
     answer = _strip_sources_section(result.answer)
     if result.status == "error" and result.error:
         answer += f"\n\n_Technical detail: {result.error}_"
     return answer, _status_markdown(result), _sources_table(result), _evidence_markdown(result)
+
+
+def ask(question: str):
+    """Gradio callback: stream the draft answer, then show the checked result.
+
+    The pipeline runs in a worker thread; drafts arrive through a queue. The
+    draft is labelled as unchecked until the citation checks have run on the
+    complete answer, after which it is replaced by the final result.
+    """
+    if not question or not question.strip():
+        yield "Please enter a question.", "", [], ""
+        return
+
+    updates: queue.Queue = queue.Queue()
+    outcome: dict = {}
+
+    def run() -> None:
+        try:
+            outcome["result"] = answer_question(question, on_token=updates.put)
+        except Exception as error:  # noqa: BLE001 - shown to the user below
+            outcome["error"] = error
+        finally:
+            updates.put(None)
+
+    threading.Thread(target=run, daemon=True).start()
+    yield "", "_Searching the documents and checking the evidence..._", [], ""
+
+    while (draft := updates.get()) is not None:
+        yield (
+            draft,
+            "_Writing the answer (draft - citations are checked when it is complete)..._",
+            [],
+            "",
+        )
+
+    if "error" in outcome:
+        yield f"Unexpected error: {outcome['error']}", "**Status:** System error", [], ""
+        return
+    yield _final_outputs(outcome["result"])
 
 
 def build_app() -> gr.Blocks:

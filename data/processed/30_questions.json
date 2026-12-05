@@ -1,0 +1,212 @@
+[
+  {
+    "id": "Q01",
+    "question": "Which blood lipid measurements are used to assess dyslipidaemia, and which lipid abnormalities are associated with cardiovascular risk?",
+    "expected_disease": "Dyslipidaemia",
+    "category": "Cardiovascular",
+    "expected_information": "Total cholesterol, LDL cholesterol, HDL cholesterol and triglycerides; abnormal lipid levels associated with cardiovascular risk."
+  },
+  {
+    "id": "Q02",
+    "question": "What warning signs may indicate a heart attack, and what immediate action is recommended when these signs occur?",
+    "expected_disease": "Heart attack",
+    "category": "Cardiovascular",
+    "expected_information": "Warning signs and the recommended urgent response or need for emergency medical care."
+  },
+  {
+    "id": "Q03",
+    "question": "How is hypertension diagnosed, and which lifestyle changes and medical treatments can help control it?",
+    "expected_disease": "Hypertension",
+    "category": "Cardiovascular",
+    "expected_information": "Blood-pressure measurement and diagnostic approach; lifestyle and medical management."
+  },
+  {
+    "id": "Q04",
+    "question": "What does HbA1c measure, and why is it useful for monitoring people with type 1 diabetes?",
+    "expected_disease": "Diabetes Type 1",
+    "category": "Endocrine and metabolic",
+    "expected_information": "HbA1c as an indicator of average blood glucose over time and its role in monitoring diabetes."
+  },
+  {
+    "id": "Q05",
+    "question": "Which blood glucose and HbA1c tests or thresholds are used to diagnose type 2 diabetes?",
+    "expected_disease": "Diabetes Type 2",
+    "category": "Endocrine and metabolic",
+    "expected_information": "Diagnostic tests and thresholds for diabetes, including fasting glucose, oral glucose tolerance and/or HbA1c where documented."
+  },
+  {
+    "id": "Q06",
+    "question": "How are overweight and obesity classified using body mass index, and how is BMI calculated?",
+    "expected_disease": "Obesity and overweight",
+    "category": "Endocrine and metabolic",
+    "expected_information": "BMI calculation and BMI categories used to classify overweight and obesity."
+  },
+  {
+    "id": "Q07",
+    "question": "Which hormonal or reproductive features are associated with PCOS, and how can it affect reproductive health?",
+    "expected_disease": "Polycystic ovary syndrome (PCOS)",
+    "category": "Endocrine and metabolic",
+    "expected_information": "Hormonal features, ovulatory dysfunction, menstrual irregularity and fertility-related effects described in the documents."
+  },
+  {
+    "id": "Q08",
+    "question": "What are the main components of asthma management, including medicines and patient self-management?",
+    "expected_disease": "Asthma",
+    "category": "Respiratory",
+    "expected_information": "Asthma treatment, inhaled medicines, action plans, trigger management and self-management where documented."
+  },
+  {
+    "id": "Q09",
+    "question": "What are the major causes or risk factors for COPD, and which interventions can improve symptoms and quality of life?",
+    "expected_disease": "COPD",
+    "category": "Respiratory",
+    "expected_information": "Major causes/risk factors and management such as smoking cessation, medicines, vaccination or pulmonary rehabilitation where documented."
+  },
+  {
+    "id": "Q10",
+    "question": "What is post-COVID-19 condition, and what persistent symptoms or health effects may occur?",
+    "expected_disease": "COVID-19",
+    "category": "Respiratory and infectious diseases",
+    "expected_information": "Definition of post-COVID-19 condition and examples of persistent symptoms or effects."
+  },
+  {
+    "id": "Q11",
+    "question": "Which preventive measures, including vaccination, can reduce the risk of pneumonia in children?",
+    "expected_disease": "Pneumonia in children",
+    "category": "Respiratory and infectious diseases",
+    "expected_information": "Vaccination and other preventive measures such as nutrition, breastfeeding, hygiene and reducing indoor air pollution where documented."
+  },
+  {
+    "id": "Q12",
+    "question": "How is hepatitis B transmitted, and how does vaccination help prevent infection?",
+    "expected_disease": "Hepatitis B",
+    "category": "Infectious diseases",
+    "expected_information": "Transmission routes and the protective role of hepatitis B vaccination."
+  },
+  {
+    "id": "Q13",
+    "question": "What are the main routes of hepatitis C transmission, and how can antiviral treatment affect long-term outcomes?",
+    "expected_disease": "Hepatitis C",
+    "category": "Infectious diseases",
+    "expected_information": "Transmission routes and the effect of antiviral treatment on cure, liver disease or long-term outcomes."
+  },
+  {
+    "id": "Q14",
+    "question": "What is the relationship between hepatitis D and hepatitis B, and why is hepatitis B vaccination relevant to preventing hepatitis D?",
+    "expected_disease": "Hepatitis D",
+    "category": "Infectious diseases",
+    "expected_information": "Hepatitis D dependence on hepatitis B and the preventive role of hepatitis B vaccination."
+  },
+  {
+    "id": "Q15",
+    "question": "How are epileptic seizures classified, and how can epilepsy affect a person's daily activities?",
+    "expected_disease": "Epilepsy",
+    "category": "Neurological",
+    "expected_information": "Seizure classification and possible effects on daily functioning, safety or quality of life."
+  },
+  {
+    "id": "Q16",
+    "question": "What are the main clinical forms of multiple sclerosis, and how do relapses differ from disease progression?",
+    "expected_disease": "Multiple sclerosis",
+    "category": "Neurological",
+    "expected_information": "Clinical forms/course of MS and distinction between relapse activity and progression."
+  },
+  {
+    "id": "Q17",
+    "question": "Which motor symptoms are characteristic of Parkinson disease, and how can they affect everyday activities?",
+    "expected_disease": "Parkinson disease",
+    "category": "Neurological",
+    "expected_information": "Motor symptoms such as bradykinesia, tremor, rigidity or postural instability and their functional impact."
+  },
+  {
+    "id": "Q18",
+    "question": "What clinical features distinguish migraine from other headache disorders, and how can migraine affect daily life?",
+    "expected_disease": "Migraine and headache",
+    "category": "Neurological",
+    "expected_information": "Migraine characteristics and its impact, disability or burden compared with other headache disorders."
+  },
+  {
+    "id": "Q19",
+    "question": "What psychological and physical symptoms may occur in people with anxiety disorders?",
+    "expected_disease": "Anxiety disorders",
+    "category": "Mental health",
+    "expected_information": "Psychological and physical manifestations of anxiety disorders."
+  },
+  {
+    "id": "Q20",
+    "question": "What distinguishes manic or hypomanic episodes from depressive episodes in bipolar disorder?",
+    "expected_disease": "Bipolar disorder",
+    "category": "Mental health",
+    "expected_information": "Characteristics of manic/hypomanic episodes compared with depressive episodes."
+  },
+  {
+    "id": "Q21",
+    "question": "Which treatment approaches are used for depression, and how may treatment depend on the severity of the condition?",
+    "expected_disease": "Depression",
+    "category": "Mental health",
+    "expected_information": "Psychological, pharmacological and other management approaches, including variation by severity where documented."
+  },
+  {
+    "id": "Q22",
+    "question": "What factors related to a potentially traumatic event or a person's circumstances may influence the development of PTSD?",
+    "expected_disease": "Post-traumatic stress disorder (PTSD)",
+    "category": "Mental health",
+    "expected_information": "Risk or protective factors associated with PTSD development following trauma."
+  },
+  {
+    "id": "Q23",
+    "question": "How can schizophrenia affect cognitive abilities and a person's social, educational or occupational functioning?",
+    "expected_disease": "Schizophrenia",
+    "category": "Mental health",
+    "expected_information": "Cognitive symptoms and effects on social and occupational/educational functioning."
+  },
+  {
+    "id": "Q24",
+    "question": "Which modifiable health and lifestyle factors are associated with the risk of developing dementia?",
+    "expected_disease": "Dementia",
+    "category": "Neurological",
+    "expected_information": "Modifiable risk factors, including health conditions and lifestyle or environmental factors."
+  },
+  {
+    "id": "Q25",
+    "question": "Which blood and urine tests are used to detect chronic kidney disease, and what does each test assess?",
+    "expected_disease": "Kidney disease",
+    "category": "Renal",
+    "expected_information": "Blood tests such as estimated glomerular filtration rate and urine tests such as albumin-to-creatinine ratio, where documented."
+  },
+  {
+    "id": "Q26",
+    "question": "What is the difference between specific and non-specific low back pain, and what role can rehabilitation play in management?",
+    "expected_disease": "Low back pain",
+    "category": "Musculoskeletal",
+    "expected_information": "Definitions/distinction and role of physical activity, exercise or rehabilitation."
+  },
+  {
+    "id": "Q27",
+    "question": "Which joints are commonly affected by osteoarthritis, and which interventions can help preserve mobility?",
+    "expected_disease": "Osteoarthritis",
+    "category": "Musculoskeletal",
+    "expected_information": "Commonly affected joints and interventions such as exercise, weight management, education or treatment."
+  },
+  {
+    "id": "Q28",
+    "question": "What factors are associated with rheumatoid arthritis, and how can treatment and rehabilitation help manage the condition?",
+    "expected_disease": "Rheumatoid arthritis",
+    "category": "Musculoskeletal",
+    "expected_information": "Risk factors and roles of disease-modifying treatment, symptom management and rehabilitation."
+  },
+  {
+    "id": "Q29",
+    "question": "How do physical activity and rehabilitation contribute to maintaining musculoskeletal health?",
+    "expected_disease": "Musculoskeletal health",
+    "category": "Musculoskeletal",
+    "expected_information": "Benefits of physical activity, exercise and rehabilitation for muscles, bones, joints and function."
+  },
+  {
+    "id": "Q30",
+    "question": "How is hepatitis A transmitted, and which preventive measures can reduce its spread?",
+    "expected_disease": "Hepatitis A",
+    "category": "Infectious diseases",
+    "expected_information": "Faecal-oral transmission and prevention measures such as sanitation, hygiene and vaccination where documented."
+  }
+]

@@ -15,8 +15,10 @@ Metrics (per question, then aggregated):
                            valid (enforced by the generator) and how many
                            distinct ids they cite.
 
-Faithfulness needs a judge model (RAGAS) or human rating: the CSV includes an
-empty ``human_score_1_5`` column to fill in by hand.
+Questions: the repository's 30-question set (``data/processed/30_questions.json``,
+loaded by ``question_set.py``). Faithfulness is measured by
+``ragas_evaluation.py``; the CSV includes an empty ``human_score_1_5`` column
+to fill in by hand.
 
 Outputs (in ``eval/results/``): ``eval_<model>.jsonl`` (full records),
 ``eval_<model>.csv`` (one row per question) and ``summary_<model>.md``.
@@ -41,15 +43,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 import src.generation.generator as generator_module  # noqa: E402
 from src.generation.generator import extract_citation_ids  # noqa: E402
 from src.pipeline import answer_question  # noqa: E402
+from question_set import load_questions  # noqa: E402
 
-QUESTIONS_PATH = PROJECT_ROOT / "eval" / "questions.jsonl"
 RESULTS_DIR = PROJECT_ROOT / "eval" / "results"
-
-
-def load_questions() -> list[dict]:
-    """Read the JSONL evaluation set."""
-    with QUESTIONS_PATH.open(encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
 
 
 def evaluate_one(item: dict, top_k: int) -> dict:
@@ -166,14 +162,29 @@ def main() -> None:
 
     generator_module.OLLAMA_MODEL_NAME = args.model
     questions = load_questions()[: args.limit]
-    rows = []
-    for item in questions:
-        row = evaluate_one(item, args.top_k)
-        rows.append(row)
-        print(f"{row['id']}: {row['status']:9} {_fmt(row['evidence_status']):12} {row['seconds']}s", flush=True)
 
+    # Rows are appended to a partial file as they finish, so an interrupted
+    # run resumes instead of starting over (delete the file to start fresh).
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    partial = RESULTS_DIR / f"eval_{re.sub(r'[^A-Za-z0-9_.-]', '_', args.model)}.partial.jsonl"
+    done = {}
+    if partial.exists():
+        with partial.open(encoding="utf-8") as handle:
+            done = {r["id"]: r for r in map(json.loads, filter(str.strip, handle))}
+    with partial.open("a", encoding="utf-8") as handle:
+        for item in questions:
+            if item["id"] in done:
+                continue
+            row = evaluate_one(item, args.top_k)
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            handle.flush()
+            done[row["id"]] = row
+            print(f"{row['id']}: {row['status']:9} {_fmt(row['evidence_status']):12} {row['seconds']}s", flush=True)
+
+    rows = [done[item["id"]] for item in questions]
     summary = summarise(rows)
     write_outputs(rows, summary, args.model)
+    partial.unlink()
     print(json.dumps(summary, indent=2))
 
 

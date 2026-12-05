@@ -1,6 +1,6 @@
 """Calibrate MEDCPT_RELEVANCE_THRESHOLD on the evaluation question set.
 
-For every question in ``eval/questions.jsonl`` the script retrieves the top-k
+For every question in ``data/processed/30_questions.json`` the script retrieves the top-k
 passages (BGE-M3 + ChromaDB), scores them with the MedCPT Cross-Encoder, and
 labels each (question, passage) pair:
 
@@ -39,15 +39,9 @@ from src.validation.aspects import (  # noqa: E402
 )
 from src.validation.config import MAX_CHROMA_DISTANCE  # noqa: E402
 from src.validation.validator import score_relevance  # noqa: E402
+from question_set import load_questions  # noqa: E402
 
-QUESTIONS_PATH = PROJECT_ROOT / "eval" / "questions.jsonl"
 RESULTS_DIR = PROJECT_ROOT / "eval" / "results"
-
-
-def load_questions(path: Path = QUESTIONS_PATH) -> list[dict]:
-    """Read the JSONL evaluation set."""
-    with path.open(encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
 
 
 def collect_scored_pairs(questions: list[dict], top_k: int) -> list[dict]:

@@ -90,6 +90,7 @@ def answer_question(
     validator: Callable[..., ValidationResult] | None = None,
     generator: Callable[[str, Sequence[dict[str, Any]], str], GenerationResult] | None = None,
     validation_kwargs: dict[str, Any] | None = None,
+    on_token: Callable[[str], None] | None = None,
 ) -> PipelineResult:
     """Answer one medical question from the indexed documents.
 
@@ -101,6 +102,9 @@ def answer_question(
             Ollama stages). Used by tests and by the evaluation script.
         validation_kwargs: Extra keyword arguments for ``validate_evidence``
             (for example ``relevance_threshold`` during calibration).
+        on_token: Optional streaming callback, forwarded to the generator. It
+            receives the draft answer so far; the returned result is the
+            only validated answer.
 
     Returns:
         A ``PipelineResult``. This function does not raise for system
@@ -146,8 +150,12 @@ def answer_question(
     # 4. Generation (or canned refusal when evidence is INSUFFICIENT).
     start = time.perf_counter()
     try:
+        generator_kwargs = {"on_token": on_token} if on_token is not None else {}
         generation = generator(
-            question, validation.validated_evidence, validation.evidence_status
+            question,
+            validation.validated_evidence,
+            validation.evidence_status,
+            **generator_kwargs,
         )
     except ValueError as error:
         return _error(
