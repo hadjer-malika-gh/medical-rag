@@ -3,9 +3,10 @@
 Run:
     venv/Scripts/python.exe app.py
 
-Requires the ChromaDB index in ``data/chroma_db`` (built by notebooks 01-04)
-and a running Ollama server with the generation model pulled
-(``ollama pull llama3.1:8b``).
+Requires the ChromaDB index (built by notebooks 01-04) and a running Ollama
+server with the generation model pulled (``ollama pull llama3.1:8b``).
+Set ``STETHOSCOPE_CHROMA_PATH`` to a working copy of ``data/chroma_db`` so
+the original database is never written to (see README).
 """
 
 from __future__ import annotations

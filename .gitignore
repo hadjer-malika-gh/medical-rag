@@ -33,3 +33,5 @@ models/
 
 # Generated vector database
 # data/chroma_db/
+# Working copy of the vector database (the original data/chroma_db is read-only)
+data/chroma_db_work/

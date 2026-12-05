@@ -1,5 +1,7 @@
 """Connection helpers for the persistent STETHOSCOPE ChromaDB collection."""
 
+import logging
+import os
 from pathlib import Path
 
 import chromadb
@@ -8,9 +10,19 @@ from chromadb.errors import ChromaError, NotFoundError
 from src.retrieval.errors import VectorStoreUnavailableError
 
 
+logger = logging.getLogger(__name__)
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DATABASE_PATH = PROJECT_ROOT / "data" / "chroma_db"
+# The team's database, built offline by notebooks 01-04. Treat it as
+# read-only: opening it with chromadb.PersistentClient writes to
+# chroma.sqlite3 even when only querying.
+ORIGINAL_DATABASE_PATH = PROJECT_ROOT / "data" / "chroma_db"
+# Set STETHOSCOPE_CHROMA_PATH to a working copy (for example
+# data/chroma_db_work, see README) so that the original is never touched.
+DATABASE_PATH = Path(os.environ.get("STETHOSCOPE_CHROMA_PATH", ORIGINAL_DATABASE_PATH))
 COLLECTION_NAME = "medical_documents"
+
+_warned_original = False
 
 
 def get_collection() -> chromadb.Collection:
@@ -30,6 +42,16 @@ def get_collection() -> chromadb.Collection:
     if not database_file.is_file():
         raise VectorStoreUnavailableError(
             f"ChromaDB database file does not exist: {database_file}"
+        )
+
+    global _warned_original
+    if not _warned_original and DATABASE_PATH.resolve() == ORIGINAL_DATABASE_PATH.resolve():
+        _warned_original = True
+        logger.warning(
+            "Opening the original ChromaDB at %s; ChromaDB writes to chroma.sqlite3 "
+            "when opened. Set STETHOSCOPE_CHROMA_PATH to a working copy to keep "
+            "the original unchanged.",
+            DATABASE_PATH,
         )
 
     try:

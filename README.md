@@ -50,6 +50,24 @@ Build the index once by running notebooks `01` to `04` in order (PDFs go in
 `data/PDF_data_WHO/` and `data/PDF_data_PubMed/`). This creates
 `data/processed/chunks.jsonl` and `data/chroma_db/`.
 
+### Keep the original database read-only
+
+ChromaDB writes to `chroma.sqlite3` whenever a database is opened, even just
+to query it. To keep the team's `data/chroma_db/` exactly as built, run
+everything against a working copy (it is ignored by git):
+
+```powershell
+Copy-Item -Recurse data\chroma_db data\chroma_db_work
+```
+
+```powershell
+$env:STETHOSCOPE_CHROMA_PATH = "data\chroma_db_work"
+```
+
+Set the variable in every terminal before starting the app or an
+evaluation script. Without it the code uses `data/chroma_db/` and logs a
+warning when it opens it.
+
 ## Run the app
 
 ```powershell
@@ -163,7 +181,7 @@ Per-question details are in `eval/results/summary_<model>.md` and
 ## Tests
 
 ```powershell
-venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation
+venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path
 ```
 
 ## Project layout
