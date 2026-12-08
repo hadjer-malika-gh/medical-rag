@@ -169,6 +169,33 @@ class AspectDetectionTests(unittest.TestCase):
             self.assertIn(aspect, ASPECT_LABELS)
 
 
+class MeasureWordTests(unittest.TestCase):
+    """"Measure" alone must not trigger the diagnosis aspect (B3, Q04 false refusal)."""
+
+    def test_measure_does_not_trigger_diagnosis(self):
+        """Questions using "measure" or "measures" are not diagnosis questions."""
+        cases = {
+            "What does HbA1c measure, and why is it useful for monitoring people with type 1 diabetes?": ("monitoring",),
+            "Which preventive measures, including vaccination, can reduce the risk of pneumonia in children?": ("prevention",),
+            "How is blood pressure measured?": (),
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                self.assertNotIn("diagnosis", detect_aspects(question))
+                self.assertEqual(detect_aspects(question), expected)
+
+    def test_real_diagnosis_wording_still_triggers_diagnosis(self):
+        """Diagnose, diagnosed, diagnostic criteria and tests are still diagnosis questions."""
+        for question in (
+            "How is tuberculosis diagnosed?",
+            "How do doctors diagnose COPD?",
+            "What are the diagnostic criteria for type 2 diabetes?",
+            "Which tests are used to detect chronic kidney disease?",
+        ):
+            with self.subTest(question=question):
+                self.assertIn("diagnosis", detect_aspects(question))
+
+
 class DistanceFilterTests(unittest.TestCase):
     """Tests for the ChromaDB distance filter (Stage A)."""
     def test_empty_retrieval_is_insufficient_without_scoring(self):

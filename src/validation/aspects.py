@@ -98,7 +98,9 @@ _ASPECT_RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
             r"\btest(?:s|ed|ing)?\b",
             r"\bscreen(?:s|ed|ing)?\b",
             r"\bdetect(?:ed|ing|ion)?\b",
-            r"\bmeasur(?:e|es|ed|ing|ements?)\b",
+            # "measure" is deliberately not a diagnosis word: it matched
+            # "What does HbA1c measure" (Q04, a monitoring question) and
+            # "preventive measures", and caused the false refusal on Q04.
         ),
         (
             r"\bdiagnos(?:e|ed|es|is|ing|tic)\b",
