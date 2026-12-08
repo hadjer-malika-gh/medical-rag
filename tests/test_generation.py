@@ -283,5 +283,118 @@ class GenerationTests(unittest.TestCase):
                 self.assertIn(str(error), result.error)
 
 
+class CitationRetryTests(unittest.TestCase):
+    evidence = [{"chunk_id": "c1", "text": "The passage reports symptom A.", "metadata": {}}]
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_one_retry_after_missing_citation(self, chat) -> None:
+        chat.side_effect = [
+            {"message": {"content": "Symptom A is reported."}},
+            {"message": {"content": "Symptom A is reported [S1]."}},
+        ]
+
+        result = generate_answer("Which symptom?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(result.status, "generated")
+        self.assertEqual(result.attempts, 2)
+        self.assertIn("inline evidence citation", result.first_attempt_error)
+        self.assertEqual(result.first_attempt_output, "Symptom A is reported.")
+        retry_messages = chat.call_args_list[1].kwargs["messages"]
+        self.assertEqual(retry_messages[2], {"role": "assistant", "content": "Symptom A is reported."})
+        self.assertIn(
+            "Delete any claim that no passage directly supports",
+            " ".join(retry_messages[3]["content"].split()),
+        )
+        self.assertIn("[S1]", retry_messages[3]["content"])
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_retry_is_limited_to_one_and_uses_the_same_check(self, chat) -> None:
+        chat.side_effect = [
+            {"message": {"content": "Uncited claim."}},
+            {"message": {"content": "Invented citation [S4]."}},
+        ]
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(chat.call_count, 2)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.attempts, 2)
+        self.assertIn("unknown evidence ID(s): S4", result.error)
+        self.assertEqual(result.answer, "")
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_valid_first_answer_is_not_retried(self, chat) -> None:
+        chat.return_value = {"message": {"content": "Claim [S1]."}}
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(chat.call_count, 1)
+        self.assertEqual(result.attempts, 1)
+        self.assertIsNone(result.first_attempt_error)
+
+
+class PartialAnswerTests(unittest.TestCase):
+    evidence = [{"chunk_id": "c1", "text": "Seizures affect daily life.", "metadata": {"source": "a.pdf"}}]
+
+    def test_partial_prompt_lists_supported_and_missing_aspects(self) -> None:
+        prompt = build_user_prompt(
+            "How are seizures classified, and how do they affect daily life?",
+            [("S1", "text")],
+            "PARTIAL",
+            covered_aspects=["Impact on daily life"],
+            missing_aspects=["Classification"],
+        )
+        self.assertIn("Supported by the passages: Impact on daily life.", prompt)
+        self.assertIn("NOT supported by the passages: Classification.", prompt)
+        self.assertIn("Do not answer the unsupported parts", prompt)
+
+    def test_sufficient_prompt_has_no_partial_section(self) -> None:
+        prompt = build_user_prompt("Q?", [("S1", "text")], "SUFFICIENT", ["Treatment"], [])
+        self.assertNotIn("Partial evidence", prompt)
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_partial_answer_states_missing_aspects_before_sources(self, chat) -> None:
+        chat.return_value = {"message": {"content": "Seizures affect daily life [S1]."}}
+
+        result = generate_answer(
+            "Question?",
+            self.evidence,
+            "PARTIAL",
+            covered_aspects=["Impact on daily life"],
+            missing_aspects=["Classification"],
+        )
+
+        self.assertEqual(result.status, "generated")
+        body, _, sources = result.answer.partition("\n\nSources:")
+        self.assertIn("[S1]", body)
+        self.assertIn("Not answered from the available documents: Classification.", body)
+        self.assertIn("[S1] source: a.pdf", sources)
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_sufficient_answer_has_no_missing_notice(self, chat) -> None:
+        chat.return_value = {"message": {"content": "Claim [S1]."}}
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertNotIn("Not answered from the available documents", result.answer)
+
+    @patch("src.generation.generator.ollama.chat")
+    def test_insufficient_is_never_turned_into_partial(self, chat) -> None:
+        result = generate_answer(
+            "Question?", [], "INSUFFICIENT", covered_aspects=[], missing_aspects=["Treatment"]
+        )
+
+        chat.assert_not_called()
+        self.assertEqual(result.status, "refused")
+        self.assertEqual(result.evidence_status, "INSUFFICIENT")
+        self.assertNotIn("Not answered from the available documents", result.answer)
+
+    def test_system_prompt_has_per_claim_rule_and_format_example(self) -> None:
+        normalized = " ".join(SYSTEM_PROMPT.split())
+        self.assertIn("Every sentence or bullet point that states a medical fact must end with a citation", normalized)
+        self.assertIn("leave the claim out", normalized)
+        self.assertIn("Format example", normalized)
+
+
 if __name__ == "__main__":
     unittest.main()

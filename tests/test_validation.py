@@ -97,10 +97,52 @@ class AspectDetectionTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(detect_aspects(question), ())
 
-    def test_aspect_query_extracts_topic(self):
-        self.assertEqual(aspect_query(MULTI_QUESTION, "symptoms"), "Symptoms of diabetes")
-        self.assertEqual(aspect_query("How is malaria treated?", "treatment"), "Treatment of malaria")
-        self.assertEqual(aspect_query("What are the causes?", "causes"), "Causes of What are the causes?")
+    def test_aspect_query_uses_template_and_question_disease(self):
+        self.assertEqual(aspect_query(MULTI_QUESTION, "symptoms"), "Symptoms and signs of diabetes")
+        self.assertEqual(aspect_query(MULTI_QUESTION, "treatment"), "Treatment of diabetes")
+        # Diseases outside the corpus lexicon keep the full question (no deletion).
+        self.assertEqual(
+            aspect_query("How is malaria treated?", "treatment"),
+            "Treatment: How is malaria treated?",
+        )
+        self.assertEqual(aspect_query("What are the causes?", "causes"), "Causes: What are the causes?")
+
+    def test_multi_part_question_queries_contain_no_fragments(self):
+        # Phase 2 regression (Q09): word deletion produced
+        # "Causes of major COPD interventions improve quality life".
+        question = (
+            "What are the major causes or risk factors for COPD, and which "
+            "interventions can improve symptoms and quality of life?"
+        )
+        self.assertEqual(detect_aspects(question), ("causes", "risk_factors", "treatment"))
+        self.assertEqual(aspect_query(question, "causes"), "Causes of COPD")
+        self.assertEqual(aspect_query(question, "treatment"), "Treatment of COPD")
+
+    def test_phrase_rule_masks_symptom_words_used_as_treatment_goal(self):
+        self.assertEqual(detect_aspects("Which medicines relieve the symptoms of asthma?"), ("treatment",))
+        # A real symptoms question is still detected.
+        self.assertEqual(detect_aspects("What are the symptoms of asthma?"), ("symptoms",))
+
+    def test_new_aspects_are_detected(self):
+        cases = {
+            "How are epileptic seizures classified?": ("classification",),
+            "Why is HbA1c useful for monitoring diabetes?": ("monitoring",),
+            "What role does rehabilitation play in low back pain?": ("rehabilitation",),
+            "How does epilepsy affect daily activities?": ("daily_life",),
+            "How does physical activity help musculoskeletal health?": ("lifestyle",),
+            "What is the difference between specific and non-specific low back pain?": ("classification",),
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                self.assertEqual(detect_aspects(question), expected)
+
+    def test_every_aspect_has_a_label_and_query_template(self):
+        from src.validation.aspects import _ASPECT_RULES, _QUERY_TEMPLATES
+
+        self.assertEqual(set(_QUERY_TEMPLATES), set(_ASPECT_RULES))
+        for aspect in _ASPECT_RULES:
+            with self.subTest(aspect=aspect):
+                self.assertIn("{topic}", _QUERY_TEMPLATES[aspect])
 
     def test_passage_cues(self):
         self.assertTrue(passage_mentions_aspect(SYMPTOMS_TEXT, "symptoms"))

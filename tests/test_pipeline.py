@@ -137,6 +137,38 @@ class PipelineTests(unittest.TestCase):
         )
         self.assertEqual(seen, {"top_k": 3, "relevance_threshold": 1.5})
 
+    def test_partial_passes_aspect_labels_to_generator(self):
+        def partial_validator(question, retrieved, **kwargs):
+            return ValidationResult(
+                validated_evidence=list(retrieved),
+                evidence_status="PARTIAL",
+                outcome="some_requested_aspects_supported",
+                requested_aspects=("classification", "daily_life"),
+                covered_aspects=("daily_life",),
+                missing_aspects=("classification",),
+            )
+
+        seen = {}
+
+        def recording_generator(question, evidence, status, **kwargs):
+            seen.update(kwargs)
+            return GenerationResult("Answer [S1].", status, [], {}, "generated", attempts=1)
+
+        result = run(validator=partial_validator, generator=recording_generator)
+        self.assertEqual(seen["covered_aspects"], ["Impact on daily life"])
+        self.assertEqual(seen["missing_aspects"], ["Classification"])
+        self.assertEqual(result.generation.attempts, 1)
+
+    def test_sufficient_does_not_pass_aspect_labels(self):
+        seen = {}
+
+        def recording_generator(question, evidence, status, **kwargs):
+            seen.update(kwargs)
+            return generator(question, evidence, status)
+
+        run(generator=recording_generator)
+        self.assertEqual(seen, {})
+
 
 if __name__ == "__main__":
     unittest.main()
