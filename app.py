@@ -51,7 +51,9 @@ def _strip_sources_section(answer: str) -> str:
 
 def _sources_table(result: PipelineResult) -> list[list]:
     """One row per evidence passage the answer actually cites."""
-    cited = extract_citation_ids(result.answer)
+    # Only citations in the answer text: the appended Sources list names every
+    # evidence passage and would otherwise mark all of them as cited.
+    cited = extract_citation_ids(_strip_sources_section(result.answer))
     rows = []
     for source in result.sources:
         if source.get("evidence_id") not in cited:

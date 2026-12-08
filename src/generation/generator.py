@@ -17,13 +17,21 @@ from src.generation.config import (
     OLLAMA_KEEP_ALIVE,
     OLLAMA_MODEL_NAME,
 )
-from src.generation.prompt import SYSTEM_PROMPT, build_user_prompt
+from src.generation.prompt import RETRY_INSTRUCTION, SYSTEM_PROMPT, build_user_prompt
 
 SUPPORTED_EVIDENCE_STATUSES = frozenset({"SUFFICIENT", "PARTIAL", "INSUFFICIENT"})
 INSUFFICIENT_EVIDENCE_MESSAGE = (
     "I cannot answer this question from the available validated evidence. "
     "Please consult a qualified healthcare professional for guidance."
 )
+# Added by the application (not the model) after a PARTIAL answer, so the
+# statement of what is missing always matches evidence validation.
+MISSING_ASPECTS_NOTICE = (
+    "Not answered from the available documents: {aspects}. The validated "
+    "evidence does not cover this part of the question."
+)
+# One controlled retry when the answer fails the citation check.
+MAX_CITATION_RETRIES = 1
 
 
 @dataclass(frozen=True)
@@ -36,6 +44,9 @@ class GenerationResult:
     evidence_id_mapping: dict[str, dict[str, Any]]
     status: Literal["generated", "refused", "error"]
     error: str | None = None
+    attempts: int = 0
+    first_attempt_error: str | None = None
+    first_attempt_output: str | None = None
 
 
 def _normalize_status(evidence_status: str | Enum) -> str:
@@ -95,6 +106,24 @@ def _prepare_evidence(
         }
 
     return passages, sources, evidence_id_mapping
+
+
+def _document_labels(sources: Sequence[Mapping[str, Any]]) -> dict[str, str]:
+    """Map each evidence ID to "<disease> (<source type>)" from its metadata.
+
+    Shown to the model next to each passage so it can see when a passage
+    comes from a document about a different condition. IDs without a disease
+    in their metadata get no label.
+    """
+    labels = {}
+    for source in sources:
+        metadata = source["metadata"]
+        disease = metadata.get("disease")
+        if not disease:
+            continue
+        source_type = metadata.get("source_type")
+        labels[source["evidence_id"]] = f"{disease} ({source_type})" if source_type else str(disease)
+    return labels
 
 
 # A citation is a bracket holding one or more evidence IDs: "[S1]" or a group
@@ -190,6 +219,7 @@ def _error_result(
     sources: list[dict[str, Any]],
     evidence_id_mapping: dict[str, dict[str, Any]],
     error: str,
+    **attempt_info: Any,
 ) -> GenerationResult:
     return GenerationResult(
         answer="",
@@ -198,7 +228,22 @@ def _error_result(
         evidence_id_mapping=evidence_id_mapping,
         status="error",
         error=error,
+        **attempt_info,
     )
+
+
+def _citation_error(answer: str, allowed_ids: set[str]) -> str | None:
+    """Return why the answer fails the citation check, or None if it passes.
+
+    This verifies citation ID syntax and membership, not semantic support.
+    """
+    citation_ids = extract_citation_ids(answer)
+    if not citation_ids:
+        return "Ollama response did not include an inline evidence citation."
+    unknown_ids = sorted(citation_ids - allowed_ids)
+    if unknown_ids:
+        return "Ollama response cited unknown evidence ID(s): " + ", ".join(unknown_ids) + "."
+    return None
 
 
 def generate_answer(
@@ -206,6 +251,8 @@ def generate_answer(
     validated_evidence: Sequence[Mapping[str, Any]],
     evidence_status: str | Enum,
     on_token: Callable[[str], None] | None = None,
+    covered_aspects: Sequence[str] = (),
+    missing_aspects: Sequence[str] = (),
 ) -> GenerationResult:
     """Generate an answer from validated evidence without performing retrieval.
 
@@ -217,6 +264,16 @@ def generate_answer(
     the text generated so far after each chunk. Streamed text is a draft: the
     citation checks run only on the complete answer, and the returned
     ``GenerationResult`` is the only validated outcome.
+
+    ``covered_aspects`` / ``missing_aspects`` are aspect labels from evidence
+    validation. For a PARTIAL answer with missing aspects the prompt limits
+    the model to the covered parts and the application appends a fixed
+    statement naming the missing parts.
+
+    If the answer fails the citation check (no citation or an unknown ID),
+    the model gets one retry with the rejection reason; the retry passes
+    through the same check. ``attempts`` and the first attempt's error and
+    output are recorded in the result.
     """
     status = _normalize_status(evidence_status)
     if not isinstance(question, str) or not question.strip():
@@ -241,60 +298,81 @@ def generate_answer(
             status="refused",
         )
 
-    user_prompt = build_user_prompt(question.strip(), passages, status)
+    user_prompt = build_user_prompt(
+        question.strip(),
+        passages,
+        status,
+        covered_aspects,
+        missing_aspects,
+        document_labels=_document_labels(sources),
+    )
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_prompt},
     ]
-
-    try:
-        generated_answer = _chat(messages, on_token)
-    except (httpx.HTTPError, ollama.ResponseError, ConnectionError) as error:
-        return _error_result(
-            status,
-            sources,
-            evidence_id_mapping,
-            f"Ollama generation request failed: {error}",
-        )
-
-    if generated_answer is None or not generated_answer.strip():
-        return _error_result(
-            status,
-            sources,
-            evidence_id_mapping,
-            "Ollama returned an empty or invalid response.",
-        )
-
-    answer = _remove_model_sources_section(generated_answer)
-    if not answer:
-        return _error_result(
-            status,
-            sources,
-            evidence_id_mapping,
-            "Ollama returned no answer before its Sources section.",
-        )
-
-    # This verifies citation ID syntax and membership, not semantic support.
-    citation_ids = extract_citation_ids(answer)
     allowed_ids = set(evidence_id_mapping)
-    if not citation_ids:
-        return _error_result(
-            status,
-            sources,
-            evidence_id_mapping,
-            "Ollama response did not include an inline evidence citation.",
-        )
-    unknown_ids = sorted(citation_ids - allowed_ids)
-    if unknown_ids:
-        return _error_result(
-            status,
-            sources,
-            evidence_id_mapping,
-            "Ollama response cited unknown evidence ID(s): "
-            + ", ".join(unknown_ids)
-            + ".",
-        )
+    first_error: str | None = None
+    first_output: str | None = None
 
+    for attempt in range(1, MAX_CITATION_RETRIES + 2):
+        attempt_info = {
+            "attempts": attempt,
+            "first_attempt_error": first_error,
+            "first_attempt_output": first_output,
+        }
+        try:
+            generated_answer = _chat(messages, on_token)
+        except (httpx.HTTPError, ollama.ResponseError, ConnectionError) as error:
+            return _error_result(
+                status,
+                sources,
+                evidence_id_mapping,
+                f"Ollama generation request failed: {error}",
+                **attempt_info,
+            )
+
+        if generated_answer is None or not generated_answer.strip():
+            return _error_result(
+                status,
+                sources,
+                evidence_id_mapping,
+                "Ollama returned an empty or invalid response.",
+                **attempt_info,
+            )
+
+        answer = _remove_model_sources_section(generated_answer)
+        if not answer:
+            return _error_result(
+                status,
+                sources,
+                evidence_id_mapping,
+                "Ollama returned no answer before its Sources section.",
+                **attempt_info,
+            )
+
+        citation_error = _citation_error(answer, allowed_ids)
+        if citation_error is None:
+            break
+        if attempt > MAX_CITATION_RETRIES:
+            return _error_result(
+                status, sources, evidence_id_mapping, citation_error, **attempt_info
+            )
+        # Controlled retry: show the rejected answer and the exact reason.
+        first_error, first_output = citation_error, generated_answer
+        messages = messages[:2] + [
+            {"role": "assistant", "content": generated_answer},
+            {
+                "role": "user",
+                "content": RETRY_INSTRUCTION.format(
+                    reason=citation_error,
+                    allowed_ids=", ".join(f"[{eid}]" for eid in evidence_id_mapping),
+                ),
+            },
+        ]
+
+    if status == "PARTIAL" and missing_aspects:
+        notice = MISSING_ASPECTS_NOTICE.format(aspects="; ".join(missing_aspects))
+        answer = f"{answer}\n\n{notice}"
     if source_section:
         answer = f"{answer}\n\n{source_section}"
     return GenerationResult(
@@ -303,4 +381,5 @@ def generate_answer(
         sources=sources,
         evidence_id_mapping=evidence_id_mapping,
         status="generated",
+        **attempt_info,
     )

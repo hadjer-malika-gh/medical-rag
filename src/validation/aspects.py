@@ -11,9 +11,17 @@ question rather than guessing aspects.
 Passage cues are only a necessary condition for support. The validator also
 requires the MedCPT relevance score for an aspect-focused query to reach the
 configured threshold, so a keyword alone never counts as support.
+
+Aspect-focused queries use a fixed template per aspect and the disease named
+in the question ("Treatment of low back pain"); see ``aspect_query``. They
+are never built by deleting words from the question: in multi-part questions
+that left fragments of the other parts in the query, which MedCPT scored far
+too low (Phase 2 analysis, docs/SAFETY_AND_THRESHOLD_ANALYSIS.md).
 """
 
 import re
+
+from src.validation.topics import topic_phrase
 
 
 # name -> (label, question patterns, passage cue patterns)
@@ -90,6 +98,7 @@ _ASPECT_RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
             r"\btest(?:s|ed|ing)?\b",
             r"\bscreen(?:s|ed|ing)?\b",
             r"\bdetect(?:ed|ing|ion)?\b",
+            r"\bmeasur(?:e|es|ed|ing|ements?)\b",
         ),
         (
             r"\bdiagnos(?:e|ed|es|is|ing|tic)\b",
@@ -109,6 +118,7 @@ _ASPECT_RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
             r"\bmedications?\b",
             r"\bmedicines?\b",
             r"\bcure[sd]?\b",
+            r"\binterventions?\b",
         ),
         (
             r"\btreat(?:s|ed|ing|ment|ments)?\b",
@@ -120,6 +130,7 @@ _ASPECT_RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
             r"\badminist(?:er|ered|ering|ration)\b",
             r"\bregimens?\b",
             r"\bprescri(?:be|bed|bing|ption)\b",
+            r"\binterventions?\b",
         ),
     ),
     "dosage": (
@@ -188,6 +199,139 @@ _ASPECT_RULES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
             r"\brecover(?:y|ed|s)?\b",
         ),
     ),
+    "rehabilitation": (
+        "Rehabilitation",
+        (
+            r"\brehabilitat(?:e|ed|ing|ion|ive)\b",
+            r"\bphysiotherap(?:y|ist|ists)\b",
+            r"\bphysical therap(?:y|ies|ist)\b",
+        ),
+        (
+            r"\brehabilitat(?:e|ed|ing|ion|ive)\b",
+            r"\bphysiotherap(?:y|ist|ists)\b",
+            r"\bphysical therap(?:y|ies|ist)\b",
+            r"\bassistive (?:products?|technolog(?:y|ies)|devices?)\b",
+            r"\bexercise therapy\b",
+        ),
+    ),
+    "monitoring": (
+        "Monitoring",
+        (
+            r"\bmonitor(?:s|ed|ing)?\b",
+            r"\bfollow[- ]up\b",
+        ),
+        (
+            r"\bmonitor(?:s|ed|ing)?\b",
+            r"\bfollow[- ]up\b",
+            r"\bcheck[- ]?ups?\b",
+            r"\bmeasur(?:e|es|ed|ing|ements?)\b",
+            r"\bhba1c\b",
+            r"\bglycated ha?emoglobin\b",
+            r"\btargets?\b",
+        ),
+    ),
+    "classification": (
+        "Classification",
+        (
+            r"\bclassif(?:y|ied|ies|ication|ications)\b",
+            r"\b(?:types?|kinds?|forms?|subtypes?) of\b",
+            r"\bcategor(?:y|ies|ised|ized)\b",
+            r"\bdifference between\b",
+            r"\bdistinguish(?:es|ed|ing)?\b",
+        ),
+        (
+            r"\bclassif(?:y|ied|ies|ication|ications)\b",
+            r"\b(?:types?|subtypes?|forms?|categor(?:y|ies))\b",
+            r"\bdivided into\b",
+            r"\bcharacteri[sz](?:ed|es) by\b",
+            r"\bdefined (?:as|by)\b",
+        ),
+    ),
+    "daily_life": (
+        "Impact on daily life",
+        (
+            r"\bdaily (?:life|living|activities|functioning)\b",
+            r"\bquality of life\b",
+            r"\beveryday life\b",
+            r"\baffect(?:s|ed)? (?:a person's |people's |their )?(?:life|lives|work|school)\b",
+        ),
+        (
+            r"\bdaily (?:life|living|activities|functioning)\b",
+            r"\bquality of life\b",
+            r"\bstigma\b",
+            r"\bdiscrimination\b",
+            r"\bdisabilit(?:y|ies)\b",
+            r"\b(?:school|work|employment)\b",
+            r"\bsocial\b",
+        ),
+    ),
+    "lifestyle": (
+        "Lifestyle and physical activity",
+        (
+            r"\bphysical activit(?:y|ies)\b",
+            r"\bexercis(?:e|es|ing)\b",
+            r"\blifestyle\b",
+            r"\bdiet(?:s|ary)?\b",
+            r"\bnutrition\b",
+        ),
+        (
+            r"\bphysical(?:ly)? activ(?:e|ity|ities)\b",
+            r"\bexercis(?:e|es|ing)\b",
+            r"\blifestyle\b",
+            r"\bdiet(?:s|ary)?\b",
+            r"\bnutrition\b",
+            r"\bbody weight\b",
+        ),
+    ),
+}
+
+# Phrases matched first. Their text is masked before the single-word patterns
+# run, so the words inside them do not trigger other aspects. Example:
+# "improve symptoms and quality of life" asks about treatment, not about
+# symptoms or daily life.
+_PHRASE_RULES: tuple[tuple[str, str], ...] = (
+    (
+        r"\b(?:improv|reliev|reduc|control|alleviat|eas|manag)\w*\s+"
+        r"(?:the |their |its )?(?:symptoms?|quality of life)"
+        r"(?:\s+(?:and|or)\s+(?:symptoms?|quality of life))?",
+        "treatment",
+    ),
+)
+
+# Query template per aspect; "{topic}" is the disease named in the question.
+_QUERY_TEMPLATES: dict[str, str] = {
+    "symptoms": "Symptoms and signs of {topic}",
+    "causes": "Causes of {topic}",
+    "risk_factors": "Risk factors for {topic}",
+    "transmission": "Transmission of {topic}",
+    "diagnosis": "Diagnosis and tests for {topic}",
+    "treatment": "Treatment of {topic}",
+    "dosage": "Dosage of medicines for {topic}",
+    "prevention": "Prevention of {topic}",
+    "complications": "Complications of {topic}",
+    "prognosis": "Prognosis and outcomes of {topic}",
+    "rehabilitation": "Rehabilitation for {topic}",
+    "monitoring": "Monitoring of {topic}",
+    "classification": "Classification and types of {topic}",
+    "daily_life": "Impact of {topic} on daily life",
+    "lifestyle": "Physical activity and lifestyle in {topic}",
+}
+
+# Phrasing-specific templates, checked before _QUERY_TEMPLATES. A question
+# that asks for the "forms" or "types" of a disease gets a query using those
+# words: "Classification and types of multiple sclerosis" scored -7.1 against
+# the WHO passage listing the clinical forms of MS (RRMS, SPMS, PPMS), while
+# "Clinical forms and types of multiple sclerosis" scores 3.7 (Task 2.6).
+# Questions phrased with "classified", "distinguish" or "difference between"
+# keep the general template: for them the new wording also accepted epilepsy
+# passages that do not describe seizure types.
+_PHRASED_TEMPLATES: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
+    "classification": (
+        (
+            re.compile(r"\b(?:clinical )?(?:forms?|types?|kinds?|subtypes?) of\b", re.IGNORECASE),
+            "Clinical forms and types of {topic}",
+        ),
+    ),
 }
 
 _QUESTION_PATTERNS = {
@@ -199,19 +343,9 @@ _PASSAGE_PATTERNS = {
     for name, rule in _ASPECT_RULES.items()
 }
 
+_PHRASE_PATTERNS = [(re.compile(pattern, re.IGNORECASE), name) for pattern, name in _PHRASE_RULES]
+
 ASPECT_LABELS = {name: rule[0] for name, rule in _ASPECT_RULES.items()}
-
-# Words removed when building an aspect-focused query from a question.
-_QUERY_STOPWORDS = frozenset(
-    """
-    a an the and or of for in on to with about what which how who why when
-    where is are was were be been do does did can could should would will
-    may might its it their there this that these those main common most
-    usual usually typical typically recommended best known any some all
-    please tell me explain describe list give
-    """.split()
-)
-
 
 def detect_aspects(question: str) -> tuple[str, ...]:
     """Return the aspect names a question asks about, in order of appearance.
@@ -221,17 +355,19 @@ def detect_aspects(question: str) -> tuple[str, ...]:
     """
     if not isinstance(question, str):
         raise ValueError("question must be a string.")
-    found = []
+    first_position: dict[str, int] = {}
+    # Phrase rules first; mask their text so it cannot match other aspects.
+    masked = question
+    for pattern, name in _PHRASE_PATTERNS:
+        for match in pattern.finditer(question):
+            first_position[name] = min(first_position.get(name, match.start()), match.start())
+            masked = masked[: match.start()] + " " * (match.end() - match.start()) + masked[match.end() :]
     for name, patterns in _QUESTION_PATTERNS.items():
-        positions = [
-            match.start()
-            for pattern in patterns
-            for match in [pattern.search(question)]
-            if match is not None
-        ]
-        if positions:
-            found.append((min(positions), name))
-    return tuple(name for _, name in sorted(found))
+        for pattern in patterns:
+            match = pattern.search(masked)
+            if match is not None:
+                first_position[name] = min(first_position.get(name, match.start()), match.start())
+    return tuple(name for name, _ in sorted(first_position.items(), key=lambda item: item[1]))
 
 
 def passage_mentions_aspect(passage_text: str, aspect: str) -> bool:
@@ -243,19 +379,18 @@ def passage_mentions_aspect(passage_text: str, aspect: str) -> bool:
 
 
 def aspect_query(question: str, aspect: str) -> str:
-    """Build a short aspect-focused query, for example "Symptoms of diabetes".
+    """Build the aspect-focused query MedCPT scores for one aspect.
 
-    The topic is what remains of the question after removing aspect words and
-    common question words. If nothing remains, the full question is used.
+    With a corpus disease named in the question the query is a fixed template,
+    for example "Treatment of low back pain" or "Transmission of hepatitis C".
+    The disease phrase is taken from the question, never from the passage
+    being judged. Without a recognised disease the full question is kept:
+    "Treatment: How is malaria treated?".
     """
-    remainder = question
-    for patterns in _QUESTION_PATTERNS.values():
-        for pattern in patterns:
-            remainder = pattern.sub(" ", remainder)
-    words = [
-        word
-        for word in re.findall(r"[\w'-]+", remainder)
-        if word.casefold() not in _QUERY_STOPWORDS
-    ]
-    topic = " ".join(words) if words else question.strip()
-    return f"{ASPECT_LABELS[aspect]} of {topic}"
+    topic = topic_phrase(question)
+    if topic is None:
+        return f"{ASPECT_LABELS[aspect]}: {question.strip()}"
+    for pattern, template in _PHRASED_TEMPLATES.get(aspect, ()):
+        if pattern.search(question):
+            return template.format(topic=topic)
+    return _QUERY_TEMPLATES[aspect].format(topic=topic)

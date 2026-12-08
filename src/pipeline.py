@@ -19,6 +19,7 @@ from typing import Any, Callable, Literal, Sequence
 from src.generation.generator import GenerationResult, generate_answer
 from src.retrieval.errors import RetrievalError
 from src.retrieval.retrieval import retrieve_documents
+from src.validation.aspects import ASPECT_LABELS
 from src.validation.validator import (
     EvidenceValidationError,
     ValidationResult,
@@ -49,6 +50,8 @@ class PipelineResult:
         retrieved: Raw top-k passages from ChromaDB.
         validation: Full validation result, when validation ran.
         timings: Seconds spent per stage.
+        generation: The generator's result (attempts, first-attempt error),
+            when generation ran.
     """
 
     question: str
@@ -61,6 +64,7 @@ class PipelineResult:
     retrieved: list[dict[str, Any]] = field(default_factory=list)
     validation: ValidationResult | None = None
     timings: dict[str, float] = field(default_factory=dict)
+    generation: GenerationResult | None = None
 
 
 SYSTEM_ERROR_MESSAGE = (
@@ -150,7 +154,16 @@ def answer_question(
     # 4. Generation (or canned refusal when evidence is INSUFFICIENT).
     start = time.perf_counter()
     try:
-        generator_kwargs = {"on_token": on_token} if on_token is not None else {}
+        generator_kwargs: dict[str, Any] = {"on_token": on_token} if on_token is not None else {}
+        if validation.missing_aspects:
+            # Lets the generator limit a PARTIAL answer to the covered aspects
+            # and state the missing ones.
+            generator_kwargs["covered_aspects"] = [
+                ASPECT_LABELS.get(a, a) for a in validation.covered_aspects
+            ]
+            generator_kwargs["missing_aspects"] = [
+                ASPECT_LABELS.get(a, a) for a in validation.missing_aspects
+            ]
         generation = generator(
             question,
             validation.validated_evidence,
@@ -179,6 +192,7 @@ def answer_question(
             retrieved=retrieved,
             validation=validation,
             timings=timings,
+            generation=generation,
         )
 
     return PipelineResult(
@@ -191,6 +205,7 @@ def answer_question(
         retrieved=retrieved,
         validation=validation,
         timings=timings,
+        generation=generation,
     )
 
 
