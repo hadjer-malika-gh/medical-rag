@@ -1,4 +1,4 @@
-"""Configuration for local Ollama answer generation."""
+"""Configuration for answer generation (Ollama by default, or OpenAI / Groq)."""
 
 import os
 
@@ -17,3 +17,22 @@ OLLAMA_KEEP_ALIVE = "30m"
 # 0.4 s with llama3.1:8b, so length is the main driver of response time. The
 # prompt asks for ~120 words (~180 tokens); the cap only stops runaway output.
 MAX_ANSWER_TOKENS = 400
+
+# LLM provider for the model comparison. Ollama llama3.1:8b stays the default.
+#   $env:STETHOSCOPE_LLM_PROVIDER = "groq"      # ollama | openai | groq
+#   $env:STETHOSCOPE_LLM_MODEL = "llama-3.3-70b-versatile"
+#   and set GROQ_API_KEY (or OPENAI_API_KEY for openai) in the environment.
+# Keys are read only from these environment variables, never from files.
+# All providers get the same prompt, temperature and output limit.
+SUPPORTED_LLM_PROVIDERS = ("ollama", "openai", "groq")
+LLM_PROVIDER = os.environ.get("STETHOSCOPE_LLM_PROVIDER", "ollama").strip().lower()
+# None means: the provider default below (STETHOSCOPE_OLLAMA_MODEL for Ollama).
+LLM_MODEL_NAME: str | None = os.environ.get("STETHOSCOPE_LLM_MODEL") or None
+DEFAULT_HOSTED_MODELS = {"openai": "gpt-4o-mini", "groq": "llama-3.3-70b-versatile"}
+# provider -> (base URL, API-key environment variable); both use the OpenAI client.
+OPENAI_COMPATIBLE_PROVIDERS = {
+    "openai": (None, "OPENAI_API_KEY"),
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+}
+# Seconds before a hosted request is abandoned and reported as an error.
+HOSTED_LLM_TIMEOUT = 120.0

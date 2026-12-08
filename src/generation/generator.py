@@ -1,5 +1,10 @@
-"""Generate final answers from validated retrieval evidence using Ollama."""
+"""Generate final answers from validated retrieval evidence.
 
+Ollama (llama3.1:8b) is the default generator. For the model comparison the
+same prompt can be sent to OpenAI or Groq instead; see ``src/generation/config.py``.
+"""
+
+import os
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -8,14 +13,21 @@ from typing import Any, Callable, Literal
 
 import httpx
 import ollama
+import openai
 
 from src.generation.config import (
     GENERATION_STREAM,
+    DEFAULT_HOSTED_MODELS,
     GENERATION_TEMPERATURE,
+    HOSTED_LLM_TIMEOUT,
+    LLM_MODEL_NAME,
+    LLM_PROVIDER,
     MAX_ANSWER_TOKENS,
     OLLAMA_HOST,
     OLLAMA_KEEP_ALIVE,
     OLLAMA_MODEL_NAME,
+    OPENAI_COMPATIBLE_PROVIDERS,
+    SUPPORTED_LLM_PROVIDERS,
 )
 from src.generation.prompt import RETRY_INSTRUCTION, SYSTEM_PROMPT, build_user_prompt
 
@@ -31,6 +43,24 @@ MISSING_ASPECTS_NOTICE = (
 )
 # One controlled retry when the answer fails the citation check.
 MAX_CITATION_RETRIES = 1
+
+
+class LLMProviderError(RuntimeError):
+    """The configured LLM provider cannot be used (unknown name or missing API key)."""
+
+
+def active_llm() -> tuple[str, str]:
+    """Return the (provider, model name) that ``generate_answer`` will use."""
+    if LLM_PROVIDER not in SUPPORTED_LLM_PROVIDERS:
+        allowed = ", ".join(SUPPORTED_LLM_PROVIDERS)
+        raise LLMProviderError(
+            f"STETHOSCOPE_LLM_PROVIDER must be one of: {allowed} (got {LLM_PROVIDER!r})."
+        )
+    if LLM_MODEL_NAME:
+        return LLM_PROVIDER, LLM_MODEL_NAME
+    if LLM_PROVIDER == "ollama":
+        return LLM_PROVIDER, OLLAMA_MODEL_NAME
+    return LLM_PROVIDER, DEFAULT_HOSTED_MODELS[LLM_PROVIDER]
 
 
 @dataclass(frozen=True)
@@ -183,10 +213,26 @@ def _chat(
     messages: list[dict[str, str]],
     on_token: Callable[[str], None] | None = None,
 ) -> str | None:
+    """Send the messages to the configured provider and return the answer text.
+
+    Ollama is the default; ``STETHOSCOPE_LLM_PROVIDER`` selects OpenAI or Groq.
+    Every provider gets the same messages, temperature and output limit.
+    """
+    provider, model = active_llm()
+    if provider == "ollama":
+        return _ollama_chat(model, messages, on_token)
+    return _openai_compatible_chat(provider, model, messages, on_token)
+
+
+def _ollama_chat(
+    model: str,
+    messages: list[dict[str, str]],
+    on_token: Callable[[str], None] | None = None,
+) -> str | None:
     """Call Ollama and return the answer text (streamed when on_token is set)."""
     chat = ollama.chat if OLLAMA_HOST is None else ollama.Client(host=OLLAMA_HOST).chat
     kwargs = {
-        "model": OLLAMA_MODEL_NAME,
+        "model": model,
         "messages": messages,
         "options": {
             "temperature": GENERATION_TEMPERATURE,
@@ -200,6 +246,43 @@ def _chat(
     parts: list[str] = []
     for chunk in chat(stream=True, **kwargs):
         piece = _response_content(chunk)
+        if piece:
+            parts.append(piece)
+            on_token("".join(parts))
+    return "".join(parts)
+
+
+def _openai_compatible_chat(
+    provider: str,
+    model: str,
+    messages: list[dict[str, str]],
+    on_token: Callable[[str], None] | None = None,
+) -> str | None:
+    """Call OpenAI or Groq through the OpenAI client and return the answer text.
+
+    The API key is read from the provider's environment variable only.
+    """
+    base_url, key_env = OPENAI_COMPATIBLE_PROVIDERS[provider]
+    api_key = os.environ.get(key_env)
+    if not api_key:
+        raise LLMProviderError(f"Set the {key_env} environment variable to use the {provider} provider.")
+    client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=HOSTED_LLM_TIMEOUT)
+    kwargs = {
+        "model": model,
+        "messages": messages,
+        "temperature": GENERATION_TEMPERATURE,
+        "max_tokens": MAX_ANSWER_TOKENS,
+    }
+    if on_token is None:
+        response = client.chat.completions.create(**kwargs)
+        choices = getattr(response, "choices", None) or []
+        content = getattr(getattr(choices[0], "message", None), "content", None) if choices else None
+        return content if isinstance(content, str) else None
+
+    parts: list[str] = []
+    for chunk in client.chat.completions.create(stream=True, **kwargs):
+        choices = getattr(chunk, "choices", None) or []
+        piece = getattr(getattr(choices[0], "delta", None), "content", None) if choices else None
         if piece:
             parts.append(piece)
             on_token("".join(parts))
@@ -333,6 +416,15 @@ def generate_answer(
                 sources,
                 evidence_id_mapping,
                 f"Ollama generation request failed: {error}",
+                **attempt_info,
+            )
+        except (openai.OpenAIError, LLMProviderError) as error:
+            # A provider failure is a system error, never a refusal.
+            return _error_result(
+                status,
+                sources,
+                evidence_id_mapping,
+                f"{LLM_PROVIDER} generation request failed: {type(error).__name__}: {error}",
                 **attempt_info,
             )
 

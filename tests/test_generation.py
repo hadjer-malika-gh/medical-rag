@@ -1,11 +1,15 @@
 """Automated tests for evidence-grounded answer generation."""
 
+import os
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
 import ollama
+import openai
 
+import src.generation.generator as generator
 from src.generation.generator import generate_answer
 from src.generation.prompt import SYSTEM_PROMPT, build_user_prompt
 
@@ -306,6 +310,132 @@ class GenerationTests(unittest.TestCase):
                 )
                 self.assertEqual(result.status, "error")
                 self.assertIn(str(error), result.error)
+
+
+def openai_response(content):
+    """Build a fake OpenAI chat-completion response with one message."""
+    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+
+class LLMProviderTests(unittest.TestCase):
+    """Tests for the provider switch (Ollama default, OpenAI and Groq via the OpenAI client)."""
+
+    evidence = [{"chunk_id": "c1", "text": "The passage reports symptom A.", "metadata": {}}]
+
+    def use(self, provider, model=None):
+        """Patch the configured provider and model for one test."""
+        for name, value in (("LLM_PROVIDER", provider), ("LLM_MODEL_NAME", model)):
+            patcher = patch.object(generator, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_default_is_ollama_llama31(self):
+        """Without settings the provider is Ollama with llama3.1:8b."""
+        self.use("ollama")
+        self.assertEqual(generator.active_llm(), ("ollama", "llama3.1:8b"))
+
+    @patch.dict(os.environ, {"GROQ_API_KEY": "test-groq-key"}, clear=False)
+    @patch("src.generation.generator.openai.OpenAI")
+    def test_groq_uses_openai_client_with_groq_url_and_same_settings(self, client_class):
+        """Groq gets the Groq base URL, its environment key, temperature 0.1 and the output cap."""
+        self.use("groq", "llama-3.3-70b-versatile")
+        create = client_class.return_value.chat.completions.create
+        create.return_value = openai_response("Symptom A is reported [S1].")
+
+        result = generate_answer("Which symptom?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(result.status, "generated")
+        client_class.assert_called_once()
+        self.assertEqual(client_class.call_args.kwargs["base_url"], "https://api.groq.com/openai/v1")
+        self.assertEqual(client_class.call_args.kwargs["api_key"], "test-groq-key")
+        kwargs = create.call_args.kwargs
+        self.assertEqual(kwargs["model"], "llama-3.3-70b-versatile")
+        self.assertEqual(kwargs["temperature"], 0.1)
+        self.assertEqual(kwargs["max_tokens"], generator.MAX_ANSWER_TOKENS)
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test-openai-key"}, clear=False)
+    @patch("src.generation.generator.openai.OpenAI")
+    def test_openai_uses_default_url_and_openai_key(self, client_class):
+        """OpenAI uses the client's default URL, OPENAI_API_KEY and the default hosted model."""
+        self.use("openai")
+        create = client_class.return_value.chat.completions.create
+        create.return_value = openai_response("Claim [S1].")
+
+        generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertIsNone(client_class.call_args.kwargs["base_url"])
+        self.assertEqual(client_class.call_args.kwargs["api_key"], "test-openai-key")
+        self.assertEqual(create.call_args.kwargs["model"], "gpt-4o-mini")
+
+    @patch.dict(os.environ, {"GROQ_API_KEY": "test-groq-key"}, clear=False)
+    @patch("src.generation.generator.openai.OpenAI")
+    @patch("src.generation.generator.ollama.chat")
+    def test_every_provider_gets_the_same_messages(self, ollama_chat, client_class):
+        """Ollama and Groq receive identical system and user messages."""
+        ollama_chat.return_value = {"message": {"content": "Claim [S1]."}}
+        client_class.return_value.chat.completions.create.return_value = openai_response("Claim [S1].")
+
+        self.use("ollama")
+        generate_answer("Question?", self.evidence, "SUFFICIENT")
+        self.use("groq")
+        generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(
+            ollama_chat.call_args.kwargs["messages"],
+            client_class.return_value.chat.completions.create.call_args.kwargs["messages"],
+        )
+        self.assertEqual(ollama_chat.call_args.kwargs["options"]["temperature"], 0.1)
+
+    @patch.dict(os.environ, {"GROQ_API_KEY": "test-groq-key"}, clear=False)
+    @patch("src.generation.generator.openai.OpenAI")
+    def test_streaming_reports_drafts(self, client_class):
+        """With on_token the hosted answer is streamed and still checked."""
+        self.use("groq")
+        chunk = lambda text: SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=text))])  # noqa: E731
+        client_class.return_value.chat.completions.create.return_value = iter([chunk("Claim "), chunk("[S1].")])
+        drafts = []
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT", on_token=drafts.append)
+
+        self.assertEqual(drafts, ["Claim ", "Claim [S1]."])
+        self.assertEqual(result.status, "generated")
+
+    @patch.dict(os.environ, {}, clear=False)
+    @patch("src.generation.generator.openai.OpenAI")
+    def test_missing_api_key_is_an_error_not_a_refusal(self, client_class):
+        """Without GROQ_API_KEY the result is an error and no client is created."""
+        os.environ.pop("GROQ_API_KEY", None)
+        self.use("groq")
+
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+
+        self.assertEqual(result.status, "error")
+        self.assertIn("GROQ_API_KEY", result.error)
+        client_class.assert_not_called()
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test-openai-key"}, clear=False)
+    @patch("src.generation.generator.openai.OpenAI")
+    def test_provider_failures_are_errors_not_refusals(self, client_class):
+        """Connection, timeout and API errors from the client give status error."""
+        self.use("openai")
+        request = httpx.Request("POST", "https://example.invalid/v1/chat/completions")
+        for error in (
+            openai.APIConnectionError(request=request),
+            openai.APITimeoutError(request=request),
+            openai.APIError("server error", request=request, body=None),
+        ):
+            with self.subTest(error=type(error).__name__):
+                client_class.return_value.chat.completions.create.side_effect = error
+                result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+                self.assertEqual(result.status, "error")
+                self.assertIn(type(error).__name__, result.error)
+
+    def test_unknown_provider_is_an_error(self):
+        """An unknown provider name gives an error result, not a refusal."""
+        self.use("anthropic")
+        result = generate_answer("Question?", self.evidence, "SUFFICIENT")
+        self.assertEqual(result.status, "error")
+        self.assertIn("STETHOSCOPE_LLM_PROVIDER", result.error)
 
 
 class CitationRetryTests(unittest.TestCase):

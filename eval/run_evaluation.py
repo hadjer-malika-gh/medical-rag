@@ -336,7 +336,7 @@ def write_outputs(rows: list[dict], summary: dict, model: str, out_dir: Path) ->
 def main() -> None:
     """Run the question set through the pipeline and write the run's results and summary."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model", default=None, help="Ollama model name used for generation.")
+    parser.add_argument("--model", default=None, help="Model name for the active provider (STETHOSCOPE_LLM_PROVIDER, default ollama).")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--limit", type=int, default=None, help="Only the first N questions.")
     parser.add_argument("--ids", nargs="+", default=None, help="Only these question ids (e.g. Q04 Q09).")
@@ -352,8 +352,9 @@ def main() -> None:
     from question_set import load_questions
     from src.validation.config import MAX_CHROMA_DISTANCE, MEDCPT_RELEVANCE_THRESHOLD
 
-    model = args.model or generator_module.OLLAMA_MODEL_NAME
-    generator_module.OLLAMA_MODEL_NAME = model
+    provider, default_model = generator_module.active_llm()
+    model = args.model or default_model
+    generator_module.LLM_MODEL_NAME = model
 
     questions = load_questions()
     if args.ids:
@@ -374,6 +375,7 @@ def main() -> None:
     config = {
         "run_name": run_name,
         "started": datetime.now().isoformat(timespec="seconds"),
+        "provider": provider,
         "model": model,
         "temperature": generator_module.GENERATION_TEMPERATURE,
         "max_answer_tokens": generator_module.MAX_ANSWER_TOKENS,
