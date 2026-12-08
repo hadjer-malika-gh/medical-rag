@@ -115,8 +115,8 @@ Run a subset with `--ids`, for example
 covered and missing aspects with their aspect queries, every retrieved
 passage (distance, MedCPT question and aspect scores, kept or the exact
 rejection reason), generated or refused, the citation-check result and
-error details. `ragas_evaluation.py` still reads
-`eval/results/eval_<model>.jsonl`; copy a run's file there to score it.
+error details. `ragas_evaluation.py --run-name <run-name>` scores the
+answers of one run folder.
 
 Reported metrics: retrieval hit@5, context precision (share of validated
 passages from the expected disease), answer rate, false refusal rate, error
@@ -168,7 +168,8 @@ Per-question results are in the same folder.
 ### RAGAS faithfulness and context precision
 
 `eval/ragas_evaluation.py` scores every generated answer from
-`eval_<model>.jsonl` with two RAGAS 0.4 metrics computed by a judge LLM:
+`eval/results/runs/<run-name>/eval_<model>.jsonl` with two RAGAS 0.4 metrics
+computed by a judge LLM:
 
 - **Faithfulness:** the judge splits the answer into atomic statements and
   checks each one against the validated passages the generator was given.
@@ -178,16 +179,18 @@ Per-question results are in the same folder.
   was useful for the answer. Score = average precision of that ranking.
 
 Refusals and errors have no answer to judge and are skipped. The script
-rebuilds the passages by re-running retrieval and validation (no
-generation), saves after every answer and resumes if interrupted.
+looks up the passages of that run by their saved chunk IDs in the ChromaDB
+working copy (no embedding or relevance model; `STETHOSCOPE_CHROMA_PATH`
+must point to `data\chroma_db_work`), writes its scores into the run folder,
+saves after every answer and resumes if interrupted.
 
 ```powershell
 # Recommended: hosted judge, a few minutes for the whole set
 $env:OPENAI_API_KEY = "<your key>"
-venv\Scripts\python.exe eval\ragas_evaluation.py --judge-provider openai --judge-model gpt-4o-mini
+venv\Scripts\python.exe eval\ragas_evaluation.py --run-name <run-name> --judge-provider openai --judge-model gpt-4o-mini
 
 # Fully local (slow: about 8 minutes per answer on this laptop's CPU)
-venv\Scripts\python.exe eval\ragas_evaluation.py --judge-provider ollama --judge-model llama3.2:3b
+venv\Scripts\python.exe eval\ragas_evaluation.py --run-name <run-name> --judge-provider ollama --judge-model llama3.2:3b
 ```
 
 `--judge-provider groq` (free tier, `GROQ_API_KEY`) also works. Local judges
@@ -207,7 +210,7 @@ citations, which the citation check blocks. To evaluate another generator:
 
 ```powershell
 venv\Scripts\python.exe eval\run_evaluation.py --model llama3.2:3b
-venv\Scripts\python.exe eval\ragas_evaluation.py --model llama3.2:3b --judge-provider openai
+venv\Scripts\python.exe eval\ragas_evaluation.py --run-name <run-name> --model llama3.2:3b --judge-provider openai
 ```
 
 Per-question details are in the run folder's `summary_<model>.md` and
