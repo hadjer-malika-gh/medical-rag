@@ -1,0 +1,32 @@
+﻿question_id,expected_disease,retrieved_chunks,relevant_chunks,hit_at_5,precision_at_5
+Q01,Dyslipidaemia,5,4,1.0,0.8
+Q02,Heart attack,5,5,1.0,1.0
+Q03,Hypertension,5,5,1.0,1.0
+Q04,Diabetes Type 1,5,2,1.0,0.4
+Q05,Diabetes Type 2,5,4,1.0,0.8
+Q06,Obesity and overweight,5,2,1.0,0.4
+Q07,Polycystic ovary syndrome (PCOS),5,4,1.0,0.8
+Q08,Asthma,5,3,1.0,0.6
+Q09,COPD,5,4,1.0,0.8
+Q10,COVID-19,5,1,1.0,0.2
+Q11,Pneumonia in children,5,3,1.0,0.6
+Q12,Hepatitis B,5,3,1.0,0.6
+Q13,Hepatitis C,5,4,1.0,0.8
+Q14,Hepatitis D,5,3,1.0,0.6
+Q15,Epilepsy,5,4,1.0,0.8
+Q16,Multiple sclerosis,5,4,1.0,0.8
+Q17,Parkinson disease,5,5,1.0,1.0
+Q18,Migraine and headache,5,5,1.0,1.0
+Q19,Anxiety disorders,5,3,1.0,0.6
+Q20,Bipolar disorder,5,4,1.0,0.8
+Q21,Depression,5,3,1.0,0.6
+Q22,Post-traumatic stress disorder (PTSD),5,3,1.0,0.6
+Q23,Schizophrenia,5,3,1.0,0.6
+Q24,Dementia,5,2,1.0,0.4
+Q25,Kidney disease,5,5,1.0,1.0
+Q26,Low back pain,5,4,1.0,0.8
+Q27,Osteoarthritis,5,4,1.0,0.8
+Q28,Rheumatoid arthritis,5,3,1.0,0.6
+Q29,Musculoskeletal health,5,2,1.0,0.4
+Q30,Hepatitis A,5,4,1.0,0.8
+OVERALL,All questions,150,105,1.0,0.7
