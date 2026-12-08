@@ -32,6 +32,7 @@ METADATA_FIELDS = [
 
 
 def parse_arguments(argv=None):
+    """Parse the command-line options for the retrieval inspection script."""
     parser = argparse.ArgumentParser(
         description=(
             "Embed questions with BGE-M3 and print the chunks retrieved from "
@@ -105,6 +106,7 @@ def describe_metadata(metadata):
 
 
 def print_results(results, max_chars):
+    """Print each retrieved chunk with its metadata, distance and shortened text."""
     if not results:
         # A well-formed search with no matches; not a system failure.
         print("No matching chunks were returned (the search itself succeeded).")
@@ -120,6 +122,7 @@ def print_results(results, max_chars):
 
 
 def main(argv=None):
+    """Embed each question, retrieve chunks from the chosen database and print them; return 1 if any failed."""
     args = parse_arguments(argv)
 
     # Avoid UnicodeEncodeError on the Windows console for medical text.
