@@ -95,12 +95,25 @@ Calibrate the MedCPT relevance threshold (writes `eval/results/calibration.json`
 venv\Scripts\python.exe eval\calibrate_threshold.py
 ```
 
-Run the full pipeline on every question (writes `eval/results/eval_<model>.*`,
-resumes if interrupted):
+Run the full pipeline on every question. The script stops unless
+`STETHOSCOPE_CHROMA_PATH` points to the working copy (see above). Each run
+writes to its own folder, `eval/results/runs/<run-name>/` (default name:
+timestamp and model), so earlier results are never overwritten; restart with
+the same `--run-name` to resume an interrupted run:
 
 ```powershell
+$env:STETHOSCOPE_CHROMA_PATH = "data\chroma_db_work"
 venv\Scripts\python.exe eval\run_evaluation.py --model llama3.1:8b
 ```
+
+Run a subset with `--ids`, for example
+`--ids Q04 Q09 Q13 --run-name aspect_check`. Each record in
+`eval_<model>.jsonl` explains the decision: validation outcome, detected,
+covered and missing aspects with their aspect queries, every retrieved
+passage (distance, MedCPT question and aspect scores, kept or the exact
+rejection reason), generated or refused, the citation-check result and
+error details. `ragas_evaluation.py` still reads
+`eval/results/eval_<model>.jsonl`; copy a run's file there to score it.
 
 Reported metrics: retrieval hit@5, context precision (share of validated
 passages from the expected disease), answer rate, false refusal rate, error
@@ -174,14 +187,14 @@ venv\Scripts\python.exe eval\run_evaluation.py --model llama3.2:3b
 venv\Scripts\python.exe eval\ragas_evaluation.py --model llama3.2:3b --judge-provider openai
 ```
 
-Per-question details are in `eval/results/summary_<model>.md` and
-`eval/results/eval_<model>.csv`; rate each answer in the CSV's
+Per-question details are in the run folder's `summary_<model>.md` and
+`eval_<model>.csv` (`eval/results/runs/<run-name>/`); rate each answer in the CSV's
 `human_score_1_5` column.
 
 ## Tests
 
 ```powershell
-venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path
+venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality
 ```
 
 ## Project layout
@@ -204,6 +217,21 @@ tests/                      unit and integration tests
   half that with llama3.2:3b, which cites far less reliably).
 - Citation checks verify that cited IDs exist, not that each claim is
   semantically supported; that is measured offline by the RAGAS
-  faithfulness score, whose quality depends on the judge model.
+  faithfulness score, whose quality depends on the judge model. An answer
+  with no valid citation gets one retry (the model is told why it was
+  rejected and to delete uncited claims); the retry passes the same check,
+  and a second failure is reported as an error. The evaluation records the
+  number of attempts and lists answer sentences without a citation, but
+  these are not rejected automatically.
+- For PARTIAL evidence the model is told which aspects are supported and
+  which are not, and the application adds a fixed line naming the missing
+  aspects ("Not answered from the available documents: ..."). Whether the
+  model really kept to the supported aspects is not checked automatically.
 - Aspect detection is rule-based (keywords), so unusual phrasings can be
-  misclassified.
+  misclassified. Aspects detected: symptoms, causes, risk factors,
+  transmission, diagnosis, treatment, medication dosage, prevention,
+  complications, prognosis, classification, impact on daily life,
+  lifestyle, rehabilitation and monitoring. Aspect queries take the disease
+  name from the question through a fixed lexicon of corpus diseases
+  (`src/validation/topics.py`).
+"# RAG_med" 
