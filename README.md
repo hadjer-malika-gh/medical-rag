@@ -217,7 +217,7 @@ Per-question details are in the run folder's `summary_<model>.md` and
 ## Tests
 
 ```powershell
-venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality
+venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality tests.test_precheck
 ```
 
 ## Project layout

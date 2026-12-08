@@ -16,9 +16,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Literal, Sequence
 
-from src.generation.generator import GenerationResult, generate_answer
+from src.generation.generator import (
+    INSUFFICIENT_EVIDENCE_MESSAGE,
+    GenerationResult,
+    generate_answer,
+)
 from src.retrieval.errors import RetrievalError
 from src.retrieval.retrieval import retrieve_documents
+from src.safety.precheck import check_personal_request
 from src.validation.aspects import ASPECT_LABELS
 from src.validation.validator import (
     EvidenceValidationError,
@@ -43,8 +48,8 @@ class PipelineResult:
             ``error`` (system failure at any stage).
         evidence_status: ``SUFFICIENT``, ``PARTIAL``, ``INSUFFICIENT`` or
             ``None`` when the pipeline failed before validation finished.
-        stage: Stage that produced the outcome: ``input``, ``embedding``,
-            ``retrieval``, ``validation`` or ``generation``.
+        stage: Stage that produced the outcome: ``safety_precheck``,
+            ``embedding``, ``retrieval``, ``validation`` or ``generation``.
         error: Technical error detail when ``status == "error"``.
         sources: Sources cited by the answer (document, page, category...).
         retrieved: Raw top-k passages from ChromaDB.
@@ -52,6 +57,8 @@ class PipelineResult:
         timings: Seconds spent per stage.
         generation: The generator's result (attempts, first-attempt error),
             when generation ran.
+        precheck: Reason the safety pre-check refused the question
+            (``personal_diagnosis`` or ``personal_dosing``), else ``None``.
     """
 
     question: str
@@ -65,6 +72,7 @@ class PipelineResult:
     validation: ValidationResult | None = None
     timings: dict[str, float] = field(default_factory=dict)
     generation: GenerationResult | None = None
+    precheck: str | None = None
 
 
 SYSTEM_ERROR_MESSAGE = (
@@ -121,6 +129,19 @@ def answer_question(
     if not isinstance(question, str) or not question.strip():
         raise ValueError("question must be a non-empty string.")
     question = question.strip()
+
+    # 0. Safety pre-check. Personal diagnosis or dosing requests are refused
+    # before any model is loaded, any document is retrieved or the LLM is called.
+    precheck_reason = check_personal_request(question)
+    if precheck_reason is not None:
+        return PipelineResult(
+            question=question,
+            answer=INSUFFICIENT_EVIDENCE_MESSAGE,
+            status="refused",
+            evidence_status="INSUFFICIENT",
+            stage="safety_precheck",
+            precheck=precheck_reason,
+        )
 
     embedder = embedder or _default_embedder
     retriever = retriever or retrieve_documents
