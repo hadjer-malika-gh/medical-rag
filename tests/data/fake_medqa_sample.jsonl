@@ -1,0 +1,5 @@
+{"id": "fake_001", "fake": true, "question": "[FAKE TEST QUESTION - not from MedQA] A patient with asthma asks which inhaler is used for quick relief.", "options": {"A": "fake option A", "B": "fake option B"}, "answer": "fake option A", "answer_idx": "A", "meta_info": "fake"}
+{"id": "fake_002", "fake": true, "question": "[FAKE TEST QUESTION - not from MedQA] How is hepatitis C transmitted between adults?", "options": {"A": "fake option A", "B": "fake option B"}, "answer": "fake option B", "answer_idx": "B", "meta_info": "fake"}
+{"id": "fake_003", "fake": true, "question": "[FAKE TEST QUESTION - not from MedQA] Which test confirms acute appendicitis in a child?", "answer": "fake answer", "meta_info": "fake"}
+{"fake": true, "question": "[FAKE TEST QUESTION - not from MedQA] Which drug class is first-line for type 2 diabetes?", "options": {"A": "fake option A"}, "answer_idx": "A"}
+{"id": "fake_005", "fake": true, "question": "[FAKE TEST QUESTION - not from MedQA] What is the incubation period of a fictional tropical fever?", "options": {"A": "fake option A"}, "answer": "fake option A", "answer_idx": "A", "meta_info": "fake"}

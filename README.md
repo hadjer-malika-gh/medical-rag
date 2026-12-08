@@ -127,6 +127,13 @@ manual rating. Faithfulness and LLM-judged context precision come from RAGAS
 The set has no out-of-scope questions, so it cannot measure whether the
 system correctly refuses questions the documents do not cover.
 
+For a test set that also contains such questions, `eval/prepare_medqa_set.py
+--input <medqa.jsonl> --output <review.csv>` labels MedQA questions as
+IN_SCOPE or OUT_OF_SCOPE (corpus disease named or not) and writes a CSV for
+human review. After review, add an `answerable` column (true/false) and load
+the file with `eval/question_set.py`'s `load_reviewed_questions`. TODO: the
+MedQA file is not in the repository and the reviewed set does not exist yet.
+
 ### Threshold calibration (30 repository questions, top-5)
 
 | Threshold | Recall (relevant pairs kept) | False-positive rate | Precision |
@@ -220,7 +227,7 @@ Per-question details are in the run folder's `summary_<model>.md` and
 ## Tests
 
 ```powershell
-venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality tests.test_precheck
+venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality tests.test_precheck tests.test_medqa_tools
 ```
 
 ## Project layout
