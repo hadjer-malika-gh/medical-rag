@@ -49,6 +49,7 @@ class GenerationResult:
 
 
 def _normalize_status(evidence_status: str | Enum) -> str:
+    """Return the evidence status as a string, raising ValueError if it is not supported."""
     status = (
         evidence_status.value
         if isinstance(evidence_status, Enum)
@@ -63,6 +64,7 @@ def _normalize_status(evidence_status: str | Enum) -> str:
 def _prepare_evidence(
     validated_evidence: Sequence[Mapping[str, Any]],
 ) -> tuple[list[tuple[str, str]], list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Check the validated passages and build the prompt passages, source list and evidence-id mapping."""
     if isinstance(validated_evidence, (str, bytes)) or not isinstance(
         validated_evidence, Sequence
     ):
@@ -140,6 +142,7 @@ def extract_citation_ids(answer: str) -> set[str]:
 
 
 def _format_sources_section(sources: Sequence[Mapping[str, Any]]) -> str:
+    """Format the "Sources:" section listing each evidence id with its metadata."""
     if not sources:
         return ""
 
@@ -164,6 +167,7 @@ def _format_sources_section(sources: Sequence[Mapping[str, Any]]) -> str:
 
 
 def _response_content(response: Any) -> str | None:
+    """Return the message text from an Ollama response, or None if there is none."""
     if isinstance(response, Mapping):
         message = response.get("message")
     else:
@@ -203,6 +207,7 @@ def _chat(
 
 
 def _remove_model_sources_section(answer: str) -> str:
+    """Cut off any sources section the model wrote, so only the application's list is shown."""
     source_heading = re.search(
         r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?"
         r"(?:\*\*sources:\*\*|\*\*sources\*\*|sources:|sources)[ \t]*$",
@@ -220,6 +225,7 @@ def _error_result(
     error: str,
     **attempt_info: Any,
 ) -> GenerationResult:
+    """Build a GenerationResult with status "error" and an empty answer."""
     return GenerationResult(
         answer="",
         evidence_status=evidence_status,

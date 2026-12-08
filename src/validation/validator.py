@@ -164,6 +164,7 @@ def score_relevance(pairs: list[tuple[str, str]]) -> list[float]:
 
 
 def _check_threshold(name: str, value: Any) -> float:
+    """Return a threshold as a float, raising ValidationConfigurationError if it is not a finite number."""
     if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
         raise ValidationConfigurationError(f"{name} must be a finite number.")
     return float(value)
@@ -272,6 +273,7 @@ def validate_evidence(
     requested = detect_aspects(question)
 
     def insufficient(outcome, rejected, scores=None, per_aspect=None):
+        """Build an INSUFFICIENT ValidationResult with no validated evidence and all aspects missing."""
         return ValidationResult(
             validated_evidence=[],
             evidence_status="INSUFFICIENT",

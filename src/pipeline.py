@@ -74,6 +74,7 @@ SYSTEM_ERROR_MESSAGE = (
 
 
 def _error(question: str, stage: str, error: BaseException | str, **extra: Any) -> PipelineResult:
+    """Build a PipelineResult for a failure at the given stage, with the system error message."""
     return PipelineResult(
         question=question,
         answer=SYSTEM_ERROR_MESSAGE,
@@ -210,6 +211,7 @@ def answer_question(
 
 
 def _default_embedder(question: str) -> list[float]:
+    """Embed the question with the default BGE-M3 query embedder."""
     # Imported lazily so that importing the pipeline (tests, UI) does not load
     # FlagEmbedding/torch until the first real question.
     from src.retrieval.embedding.query_embedder import embed_question
