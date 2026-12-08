@@ -53,8 +53,7 @@ medical-rag/
 ├── docs/                           Empty before this audit
 ├── README.md                       Main documentation (has 2 result placeholders)
 ├── WORK_SUMMARY.md                 Chronological explanation of the work so far
-├── requirements.txt                Pinned versions
-└── environment.yml                 Empty file (0 bytes)
+└── requirements.txt                Pinned versions
 ```
 
 **Each module has one clear job.** Retrieval, validation, generation and
@@ -95,7 +94,7 @@ No duplicated pipeline logic was found.
 | Error analysis | 🟡 Incomplete | Earlier analysis used the old question set; needs redoing |
 | Comparison table (Faithfulness / Context precision / Refusal rate / Human 1-5) | 🟡 Incomplete | No faithfulness yet; human scores not filled; refusal of out-of-scope questions cannot be measured with this set (risk R5) |
 | Medical disclaimer | ✅ Done | App (top and bottom) and README |
-| README and requirements | 🟡 Mostly done | README has 2 result placeholders; `environment.yml` is empty |
+| README and requirements | 🟡 Mostly done | README has 2 result placeholders |
 | Clean code, docstrings, tests | ✅ Mostly done | 109 tests; most public functions have docstrings |
 
 ### Optional ("Excellent" level)
@@ -188,7 +187,6 @@ to use only the team's questions).
 
 **R7 - Environment clutter (low).**
 - Two virtual environments, `venv/` (used) and `.venv/`.
-- An empty `environment.yml`.
 - A root `__pycache__/`.
 - `.vscode/` is untracked.
 - A leftover git worktree from another tool:

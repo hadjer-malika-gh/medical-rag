@@ -50,6 +50,9 @@ Build the index once by running notebooks `01` to `04` in order (PDFs go in
 `data/PDF_data_WHO/` and `data/PDF_data_PubMed/`). This creates
 `data/processed/chunks.jsonl` and `data/chroma_db/`.
 
+`data/chroma_db/` is not in Git. To skip rebuilding it, download the
+prepared database and unzip it to `data/chroma_db/`: TODO (download link).
+
 ### Keep the original database read-only
 
 ChromaDB writes to `chroma.sqlite3` whenever a database is opened, even just
@@ -140,7 +143,27 @@ pass, so a pair recall of 0.54 still lets most questions be answered.
 
 ### Results (llama3.1:8b, top-5, threshold 2.0)
 
-PIPELINE_RESULTS_PLACEHOLDER
+Run `task2.5_full30_20261206` (started 2026-12-06, temperature 0.1, max
+distance 0.6), all 30 questions. Copied from
+`eval/results/runs/task2.5_full30_20261206/summary_llama3.1_8b.md`:
+
+| Metric | Value |
+|---|---|
+| Questions (all answerable) | 30 |
+| Retrieval hit@5 | 1.00 |
+| Context precision | 0.97 |
+| Answer rate | 0.93 |
+| Partial rate | 0.07 |
+| False refusal rate | 0.07 (Q04, Q16) |
+| Correct refusal rate | n/a (no out-of-scope questions) |
+| Error rate | 0.00 |
+| Mean cited sources per answer | 2.39 |
+| Mean seconds per question | 255.12 |
+| Retried answers | 0 |
+| Answers with uncited statements | 4 |
+| Citation failures | 0 |
+
+Per-question results are in the same folder.
 
 ### RAGAS faithfulness and context precision
 
@@ -173,7 +196,7 @@ the schema instead of answering. llama3.1:8b as a local judge took about 10
 minutes per call (around 7 calls per answer), and it would also be grading
 its own answers.
 
-RAGAS_RESULTS_PLACEHOLDER
+TODO: not run yet
 
 ### Model comparison
 
@@ -234,4 +257,9 @@ tests/                      unit and integration tests
   lifestyle, rehabilitation and monitoring. Aspect queries take the disease
   name from the question through a fixed lexicon of corpus diseases
   (`src/validation/topics.py`).
-"# RAG_med" 
+
+## Team members
+
+- TODO: name - role
+- TODO: name - role
+- TODO: name - role
