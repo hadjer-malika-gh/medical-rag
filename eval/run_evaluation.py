@@ -65,6 +65,7 @@ _UNKNOWN_ID_TEXT = "cited unknown evidence ID"
 
 
 def _slug(text: str) -> str:
+    """Replace characters that are not safe in file names with underscores."""
     return re.sub(r"[^A-Za-z0-9_.-]", "_", text)
 
 
@@ -236,6 +237,7 @@ def evaluate_one(item: dict, top_k: int) -> dict:
 
 
 def _rate(values: list[bool]) -> float | None:
+    """Return the share of True values, or None for an empty list."""
     return sum(values) / len(values) if values else None
 
 
@@ -270,6 +272,7 @@ def summarise(rows: list[dict]) -> dict:
 
 
 def _fmt(value) -> str:
+    """Format a value for the summary: floats with two decimals, None as "n/a"."""
     if value is None:
         return "n/a"
     if isinstance(value, float):
@@ -331,6 +334,7 @@ def write_outputs(rows: list[dict], summary: dict, model: str, out_dir: Path) ->
 
 
 def main() -> None:
+    """Run the question set through the pipeline and write the run's results and summary."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", default=None, help="Ollama model name used for generation.")
     parser.add_argument("--top-k", type=int, default=5)

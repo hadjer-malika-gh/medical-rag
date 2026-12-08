@@ -169,6 +169,7 @@ def reproduce_generation(record: dict, repeats: int) -> dict:
 
 
 def main() -> None:
+    """Re-run validation for the chosen questions (and optionally generation) and write the findings to JSON."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--generation", action="store_true", help="also reproduce Q20/Q28 generation")
     parser.add_argument("--repeats", type=int, default=2)

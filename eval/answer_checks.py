@@ -27,6 +27,7 @@ _SOURCES = re.compile(r"\n\s*Sources:\s*\n.*\Z", re.DOTALL)
 
 
 def _lines(answer: str) -> list[str]:
+    """Return the non-empty lines of an answer without its Sources section."""
     body = _SOURCES.sub("", answer)
     return [line.strip() for line in body.splitlines() if line.strip()]
 

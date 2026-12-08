@@ -104,6 +104,7 @@ def sweep(records: list[dict]) -> list[dict]:
 
 
 def main() -> None:
+    """Score question-passage pairs, sweep MedCPT thresholds and write calibration.json."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument(

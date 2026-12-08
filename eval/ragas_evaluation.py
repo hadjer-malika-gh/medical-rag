@@ -75,6 +75,7 @@ _CITATION = re.compile(r"\s*\[\s*S\d+(?:\s*[,;]\s*S\d+)*\s*\](?:\s*,\s*(?=\[))?"
 
 
 def _slug(name: str) -> str:
+    """Make a model name safe for use in a file name."""
     return name.replace(":", "_").replace("/", "_")
 
 
@@ -89,6 +90,7 @@ def clean_answer(answer: str) -> str:
 
 
 def read_jsonl(path: Path) -> list[dict]:
+    """Read a JSON Lines file, returning an empty list if it does not exist."""
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as handle:
@@ -172,11 +174,13 @@ async def score_one(metrics: dict, question: str, answer: str, contexts: dict) -
 
 
 def _mean(values: list) -> str:
+    """Return the mean of the non-missing values with two decimals, or "n/a"."""
     values = [v for v in values if v is not None]
     return f"{statistics.mean(values):.2f}" if values else "n/a"
 
 
 def write_summary(path: Path, rows: list[dict], model: str, judge: str, n_skipped: int) -> None:
+    """Write the Markdown summary of the RAGAS scores."""
     faith = [r["faithfulness"] for r in rows]
     precision = [r["context_precision"] for r in rows]
     # A metric that ran (seconds > 0) but has no value failed; skipped ones did not run.
@@ -213,6 +217,7 @@ def write_summary(path: Path, rows: list[dict], model: str, judge: str, n_skippe
 
 
 async def main_async(args: argparse.Namespace) -> None:
+    """Score the generated answers of a run with the chosen RAGAS metrics and judge."""
     from ragas.metrics.collections import ContextPrecisionWithoutReference, Faithfulness
 
     run_dir = RESULTS_DIR / "runs" / args.run_name if args.run_name else RESULTS_DIR
@@ -269,6 +274,7 @@ async def main_async(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
+    """Parse the command-line options and run the RAGAS evaluation."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--model", default="llama3.1:8b", help="generator whose answers to score")
     parser.add_argument("--judge-provider", choices=sorted(JUDGE_PROVIDERS), default="openai")
