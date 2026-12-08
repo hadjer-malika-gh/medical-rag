@@ -11,7 +11,9 @@ from src.generation.prompt import SYSTEM_PROMPT, build_user_prompt
 
 
 class GenerationTests(unittest.TestCase):
+    """Tests for answer generation with a mocked Ollama client."""
     def setUp(self) -> None:
+        """Create two evidence passages with source metadata."""
         self.evidence = [
             {
                 "chunk_id": "chunk-1",
@@ -32,6 +34,7 @@ class GenerationTests(unittest.TestCase):
         ]
 
     def test_prompt_construction_requires_grounded_inline_citations(self) -> None:
+        """The prompt carries the evidence status and ids, and the system prompt requires grounded inline citations."""
         prompt = build_user_prompt(
             "Which symptoms are reported?",
             [("S1", self.evidence[0]["text"])],
@@ -45,6 +48,7 @@ class GenerationTests(unittest.TestCase):
         self.assertIn("Never invent, alter, or guess an evidence ID", SYSTEM_PROMPT)
 
     def test_partial_evidence_prompt_states_gaps_without_general_knowledge(self) -> None:
+        """The system prompt asks to answer only the supported part and name what is missing."""
         normalized_prompt = " ".join(SYSTEM_PROMPT.split())
         self.assertIn("answer only that part", normalized_prompt)
         self.assertIn(
@@ -57,6 +61,7 @@ class GenerationTests(unittest.TestCase):
         )
 
     def test_invalid_evidence_status_is_rejected(self) -> None:
+        """An unknown or lower-case evidence status raises ValueError."""
         for status in ("partial", "UNKNOWN", None):
             with self.subTest(status=status):
                 with self.assertRaises(ValueError):
@@ -64,6 +69,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_evidence_ids_are_assigned_in_input_order(self, chat) -> None:
+        """Evidence ids S1, S2 follow the order of the input passages."""
         chat.return_value = {"message": {"content": "Symptom A is reported [S1]."}}
 
         result = generate_answer("Which symptom?", self.evidence, "SUFFICIENT")
@@ -77,6 +83,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_metadata_is_not_sent_to_the_llm(self, chat) -> None:
+        """Only passage text is sent to the model, not its metadata."""
         chat.return_value = {"message": {"content": "Symptom A is reported [S1]."}}
 
         generate_answer("Which symptom?", self.evidence[:1], "SUFFICIENT")
@@ -89,6 +96,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_insufficient_evidence_refuses_without_calling_ollama(self, chat) -> None:
+        """INSUFFICIENT evidence returns the refusal sentence without calling Ollama."""
         result = generate_answer("Question?", [], "INSUFFICIENT")
 
         chat.assert_not_called()
@@ -101,6 +109,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_partial_evidence_is_passed_to_ollama(self, chat) -> None:
+        """PARTIAL evidence is still sent to Ollama and the cited answer is returned."""
         chat.return_value = {
             "message": {
                 "content": (
@@ -122,6 +131,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_sources_are_constructed_from_original_metadata(self, chat) -> None:
+        """The Sources list comes from the passage metadata, not from the model's text."""
         chat.return_value = {
             "message": {
                 "content": (
@@ -140,6 +150,7 @@ class GenerationTests(unittest.TestCase):
         self.assertNotIn("page: 900", result.answer)
 
     def test_common_model_sources_heading_formats_are_removed(self) -> None:
+        """Common Sources heading styles written by the model are removed."""
         headings = ("Sources:", "## Sources", "**Sources:**", "**Sources**")
         for heading in headings:
             with self.subTest(heading=heading):
@@ -164,6 +175,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_sources_word_in_ordinary_sentence_is_preserved(self, chat) -> None:
+        """The word "sources" inside a normal sentence is kept."""
         chat.return_value = {
             "message": {
                 "content": (
@@ -182,6 +194,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_unknown_citation_is_rejected(self, chat) -> None:
+        """Citing an unknown evidence id makes the result an error."""
         chat.return_value = {"message": {"content": "Unsupported claim [S9]."}}
 
         result = generate_answer("Question?", self.evidence[:1], "SUFFICIENT")
@@ -191,6 +204,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_streaming_reports_drafts_and_validates_full_answer(self, chat) -> None:
+        """Streamed tokens are reported as drafts and the full answer is still checked."""
         chat.return_value = iter(
             [{"message": {"content": "Symptom A "}}, {"message": {"content": "[S1]."}}]
         )
@@ -206,6 +220,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_streamed_answer_without_citation_is_still_rejected(self, chat) -> None:
+        """A streamed answer without a citation is still rejected."""
         chat.return_value = iter([{"message": {"content": "Uncited claim."}}])
 
         result = generate_answer(
@@ -216,6 +231,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_request_caps_length_and_keeps_model_loaded(self, chat) -> None:
+        """The Ollama request sets num_predict and keep_alive and does not stream."""
         chat.return_value = {"message": {"content": "Claim [S1]."}}
 
         generate_answer("Question?", self.evidence[:1], "SUFFICIENT")
@@ -227,6 +243,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_grouped_citation_is_accepted(self, chat) -> None:
+        """A grouped citation such as [S1, S2] is accepted."""
         chat.return_value = {"message": {"content": "Symptoms A and B [S1, S2]."}}
 
         result = generate_answer("Question?", self.evidence, "SUFFICIENT")
@@ -235,6 +252,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_unknown_id_inside_grouped_citation_is_rejected(self, chat) -> None:
+        """An unknown id inside a grouped citation is rejected."""
         chat.return_value = {"message": {"content": "Claim [S1; S7]."}}
 
         result = generate_answer("Question?", self.evidence, "SUFFICIENT")
@@ -244,6 +262,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_missing_citation_is_rejected(self, chat) -> None:
+        """An answer without any inline citation is rejected."""
         chat.return_value = {"message": {"content": "Unsupported uncited claim."}}
 
         result = generate_answer("Question?", self.evidence[:1], "SUFFICIENT")
@@ -253,6 +272,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_empty_llm_response_is_an_error(self, chat) -> None:
+        """A blank model response is an error."""
         chat.return_value = {"message": {"content": "  "}}
 
         result = generate_answer("Question?", self.evidence[:1], "SUFFICIENT")
@@ -262,6 +282,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_unexpected_response_structure_is_an_error(self, chat) -> None:
+        """A response without a message is an error."""
         chat.return_value = {"unexpected": "structure"}
 
         result = generate_answer("Question?", self.evidence[:1], "SUFFICIENT")
@@ -271,6 +292,7 @@ class GenerationTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_ollama_connection_timeout_and_response_errors(self, chat) -> None:
+        """Connection, timeout and Ollama response errors become error results."""
         errors = (
             ConnectionError("connection refused"),
             httpx.ReadTimeout("request timed out"),
@@ -287,10 +309,12 @@ class GenerationTests(unittest.TestCase):
 
 
 class CitationRetryTests(unittest.TestCase):
+    """Tests for the single retry after a failed citation check."""
     evidence = [{"chunk_id": "c1", "text": "The passage reports symptom A.", "metadata": {}}]
 
     @patch("src.generation.generator.ollama.chat")
     def test_one_retry_after_missing_citation(self, chat) -> None:
+        """An uncited first answer is retried once and the cited retry is accepted."""
         chat.side_effect = [
             {"message": {"content": "Symptom A is reported."}},
             {"message": {"content": "Symptom A is reported [S1]."}},
@@ -312,6 +336,7 @@ class CitationRetryTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_retry_is_limited_to_one_and_uses_the_same_check(self, chat) -> None:
+        """Only one retry is made and it must pass the same citation check."""
         chat.side_effect = [
             {"message": {"content": "Uncited claim."}},
             {"message": {"content": "Invented citation [S4]."}},
@@ -327,6 +352,7 @@ class CitationRetryTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_valid_first_answer_is_not_retried(self, chat) -> None:
+        """A valid first answer is not retried."""
         chat.return_value = {"message": {"content": "Claim [S1]."}}
 
         result = generate_answer("Question?", self.evidence, "SUFFICIENT")
@@ -337,9 +363,11 @@ class CitationRetryTests(unittest.TestCase):
 
 
 class PartialAnswerTests(unittest.TestCase):
+    """Tests for PARTIAL answers and the missing-aspects notice."""
     evidence = [{"chunk_id": "c1", "text": "Seizures affect daily life.", "metadata": {"source": "a.pdf"}}]
 
     def test_partial_prompt_lists_supported_and_missing_aspects(self) -> None:
+        """The PARTIAL prompt lists the covered and missing aspects."""
         prompt = build_user_prompt(
             "How are seizures classified, and how do they affect daily life?",
             [("S1", "text")],
@@ -352,11 +380,13 @@ class PartialAnswerTests(unittest.TestCase):
         self.assertIn("Do not answer the unsupported parts", prompt)
 
     def test_sufficient_prompt_has_no_partial_section(self) -> None:
+        """A SUFFICIENT prompt has no partial-evidence section."""
         prompt = build_user_prompt("Q?", [("S1", "text")], "SUFFICIENT", ["Treatment"], [])
         self.assertNotIn("Partial evidence", prompt)
 
     @patch("src.generation.generator.ollama.chat")
     def test_partial_answer_states_missing_aspects_before_sources(self, chat) -> None:
+        """A PARTIAL answer states the missing aspects before the Sources list."""
         chat.return_value = {"message": {"content": "Seizures affect daily life [S1]."}}
 
         result = generate_answer(
@@ -375,6 +405,7 @@ class PartialAnswerTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_sufficient_answer_has_no_missing_notice(self, chat) -> None:
+        """A SUFFICIENT answer has no missing-aspects notice."""
         chat.return_value = {"message": {"content": "Claim [S1]."}}
 
         result = generate_answer("Question?", self.evidence, "SUFFICIENT")
@@ -383,6 +414,7 @@ class PartialAnswerTests(unittest.TestCase):
 
     @patch("src.generation.generator.ollama.chat")
     def test_insufficient_is_never_turned_into_partial(self, chat) -> None:
+        """INSUFFICIENT evidence is refused even when missing aspects are given."""
         result = generate_answer(
             "Question?", [], "INSUFFICIENT", covered_aspects=[], missing_aspects=["Treatment"]
         )
@@ -393,6 +425,7 @@ class PartialAnswerTests(unittest.TestCase):
         self.assertNotIn("Not answered from the available documents", result.answer)
 
     def test_system_prompt_has_per_claim_rule_and_format_example(self) -> None:
+        """The system prompt has the per-claim citation rule and a format example."""
         normalized = " ".join(SYSTEM_PROMPT.split())
         self.assertIn("Every sentence or bullet point that states a medical fact must end with a citation", normalized)
         self.assertIn("leave the claim out", normalized)

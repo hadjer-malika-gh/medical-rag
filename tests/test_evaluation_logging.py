@@ -11,7 +11,9 @@ from src.validation.validator import ValidationResult  # noqa: E402
 
 
 class CitationCheckTests(unittest.TestCase):
+    """Tests for classifying the citation-check outcome of a pipeline result."""
     def test_outcomes(self):
+        """Each status, stage and error message maps to the expected citation-check label."""
         self.assertEqual(citation_check("generated", "generation", None), "passed")
         self.assertEqual(citation_check("refused", "validation", None), "not_applicable")
         self.assertEqual(citation_check("error", "retrieval", "RetrievalError: x"), "not_applicable")
@@ -27,7 +29,9 @@ class CitationCheckTests(unittest.TestCase):
 
 
 class BodyCitationTests(unittest.TestCase):
+    """Tests for collecting the citation ids used in the answer body."""
     def test_sources_list_is_not_counted_as_citations(self):
+        """Ids that appear only in the Sources list are not counted as cited."""
         answer = (
             "Rehabilitation helps [S1]. Exercise is recommended [S1, S3].\n\n"
             "Sources:\n[S1] source: a.pdf\n[S2] source: b.pdf\n[S3] source: c.pdf\n[S4] source: d.pdf"
@@ -36,7 +40,9 @@ class BodyCitationTests(unittest.TestCase):
 
 
 class UncitedStatementTests(unittest.TestCase):
+    """Tests for finding answer sentences without a citation."""
     def test_uncited_sentences_are_listed(self):
+        """Only the sentence without a citation is listed; the Sources list is ignored."""
         answer = (
             "Answer based on the evidence:\n"
             "- Rehabilitation improves function [S1].\n"
@@ -48,7 +54,9 @@ class UncitedStatementTests(unittest.TestCase):
 
 
 class PassageDetailsTests(unittest.TestCase):
+    """Tests for the per-passage details written to the evaluation log."""
     def test_kept_and_rejected_passages_are_explained(self):
+        """Kept and rejected passages are logged with their scores and rejection reasons."""
         retrieved = [
             {"chunk_id": "a", "distance": 0.31234, "metadata": {"disease": "copd", "source": "s.pdf", "page": 2}},
             {"chunk_id": "b", "distance": 0.4, "metadata": {"disease": "asthma"}},
@@ -77,6 +85,7 @@ class PassageDetailsTests(unittest.TestCase):
         self.assertIsNone(rows[2]["medcpt_question_score"])
 
     def test_validation_failure_marks_passages_not_validated(self):
+        """Without a validation result, every passage is logged as not validated."""
         rows = passage_details([{"chunk_id": "a", "distance": 0.2, "metadata": {}}], None)
         self.assertFalse(rows[0]["kept"])
         self.assertEqual(rows[0]["rejection_reason"], "not_validated")

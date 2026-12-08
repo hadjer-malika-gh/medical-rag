@@ -41,6 +41,7 @@ GENERAL_TEXT = "Diabetes is a chronic metabolic condition affecting blood glucos
 
 
 def passage(chunk_id, text, distance=0.3, metadata="default"):
+    """Build a retrieved passage with default metadata unless metadata is given."""
     if metadata == "default":
         metadata = {"source": f"{chunk_id}.pdf", "page": 4, "category": "synthetic"}
     return {"chunk_id": chunk_id, "text": text, "metadata": metadata, "distance": distance}
@@ -52,6 +53,7 @@ def make_scorer(question, question_scores, aspect_scores=None, default=-5.0):
     calls = []
 
     def scorer(pairs):
+        """Record the scored pairs and return the configured score for each one."""
         calls.append(list(pairs))
         return [
             question_scores.get(text, default)
@@ -65,12 +67,15 @@ def make_scorer(question, question_scores, aspect_scores=None, default=-5.0):
 
 
 def validate(question, passages, scorer, **kwargs):
+    """Call validate_evidence with the fake scorer and the test relevance threshold."""
     kwargs.setdefault("relevance_threshold", THRESHOLD)
     return validate_evidence(question, passages, scorer=scorer, **kwargs)
 
 
 class AspectDetectionTests(unittest.TestCase):
+    """Tests for detecting the requested aspects of a question and building aspect queries."""
     def test_single_aspect_questions(self):
+        """Questions about one aspect are mapped to that aspect."""
         cases = {
             "How is malaria treated?": ("treatment",),
             "What are the symptoms of cholera?": ("symptoms",),
@@ -84,6 +89,7 @@ class AspectDetectionTests(unittest.TestCase):
                 self.assertEqual(detect_aspects(question), expected)
 
     def test_multi_aspect_question_in_order(self):
+        """Several aspects are detected in the order they appear in the question."""
         self.assertEqual(
             detect_aspects(MULTI_QUESTION), ("symptoms", "causes", "treatment")
         )
@@ -93,11 +99,13 @@ class AspectDetectionTests(unittest.TestCase):
         )
 
     def test_general_question_detects_nothing(self):
+        """General questions have no detected aspect."""
         for question in (GENERAL_QUESTION, "Tell me about hepatitis B.", "What is asthma?"):
             with self.subTest(question=question):
                 self.assertEqual(detect_aspects(question), ())
 
     def test_aspect_query_uses_template_and_question_disease(self):
+        """Aspect queries use the template and the disease named in the question."""
         self.assertEqual(aspect_query(MULTI_QUESTION, "symptoms"), "Symptoms and signs of diabetes")
         self.assertEqual(aspect_query(MULTI_QUESTION, "treatment"), "Treatment of diabetes")
         # Diseases outside the corpus lexicon keep the full question (no deletion).
@@ -108,6 +116,7 @@ class AspectDetectionTests(unittest.TestCase):
         self.assertEqual(aspect_query("What are the causes?", "causes"), "Causes: What are the causes?")
 
     def test_multi_part_question_queries_contain_no_fragments(self):
+        """Aspect queries for a multi-part question contain no broken word fragments."""
         # Phase 2 regression (Q09): word deletion produced
         # "Causes of major COPD interventions improve quality life".
         question = (
@@ -119,11 +128,13 @@ class AspectDetectionTests(unittest.TestCase):
         self.assertEqual(aspect_query(question, "treatment"), "Treatment of COPD")
 
     def test_phrase_rule_masks_symptom_words_used_as_treatment_goal(self):
+        """"Relieve the symptoms" is read as treatment, not as a symptoms question."""
         self.assertEqual(detect_aspects("Which medicines relieve the symptoms of asthma?"), ("treatment",))
         # A real symptoms question is still detected.
         self.assertEqual(detect_aspects("What are the symptoms of asthma?"), ("symptoms",))
 
     def test_new_aspects_are_detected(self):
+        """The classification, monitoring, rehabilitation and daily-life aspects are detected."""
         cases = {
             "How are epileptic seizures classified?": ("classification",),
             "Why is HbA1c useful for monitoring diabetes?": ("monitoring",),
@@ -137,6 +148,7 @@ class AspectDetectionTests(unittest.TestCase):
                 self.assertEqual(detect_aspects(question), expected)
 
     def test_every_aspect_has_a_label_and_query_template(self):
+        """Every aspect rule has a query template that contains {topic}."""
         from src.validation.aspects import _ASPECT_RULES, _QUERY_TEMPLATES
 
         self.assertEqual(set(_QUERY_TEMPLATES), set(_ASPECT_RULES))
@@ -145,18 +157,22 @@ class AspectDetectionTests(unittest.TestCase):
                 self.assertIn("{topic}", _QUERY_TEMPLATES[aspect])
 
     def test_passage_cues(self):
+        """Passage cue words are recognised for each aspect."""
         self.assertTrue(passage_mentions_aspect(SYMPTOMS_TEXT, "symptoms"))
         self.assertTrue(passage_mentions_aspect(TREATMENT_TEXT, "treatment"))
         self.assertFalse(passage_mentions_aspect(GENERAL_TEXT, "treatment"))
         self.assertTrue(passage_mentions_aspect("Give 500 mg every 4-6 hours.", "dosage"))
 
     def test_every_aspect_has_a_label(self):
+        """The original five aspects have display labels."""
         for aspect in ("symptoms", "causes", "treatment", "dosage", "prevention"):
             self.assertIn(aspect, ASPECT_LABELS)
 
 
 class DistanceFilterTests(unittest.TestCase):
+    """Tests for the ChromaDB distance filter (Stage A)."""
     def test_empty_retrieval_is_insufficient_without_scoring(self):
+        """No retrieved passages gives INSUFFICIENT evidence."""
         scorer = make_scorer(GENERAL_QUESTION, {})
         result = validate(GENERAL_QUESTION, [], scorer)
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
@@ -165,6 +181,7 @@ class DistanceFilterTests(unittest.TestCase):
         self.assertEqual(scorer.calls, [])
 
     def test_distance_above_threshold_is_rejected_before_scoring(self):
+        """A passage above the distance threshold is rejected."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 5.0})
         result = validate(GENERAL_QUESTION, [passage("far", GENERAL_TEXT, distance=0.61)], scorer)
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
@@ -173,6 +190,7 @@ class DistanceFilterTests(unittest.TestCase):
         self.assertEqual(scorer.calls, [])
 
     def test_distance_at_or_below_threshold_is_kept(self):
+        """Passages at or below the distance threshold are kept."""
         passages = [
             passage("at", GENERAL_TEXT, distance=0.6),
             passage("below", GENERAL_TEXT + " More.", distance=0.12),
@@ -183,6 +201,7 @@ class DistanceFilterTests(unittest.TestCase):
         self.assertEqual(result.rejected_passages, [])
 
     def test_threshold_is_configurable(self):
+        """The distance threshold can be changed with max_distance."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 2.0})
         result = validate(
             GENERAL_QUESTION, [passage("p", GENERAL_TEXT, distance=0.5)], scorer, max_distance=0.4
@@ -190,6 +209,7 @@ class DistanceFilterTests(unittest.TestCase):
         self.assertEqual(result.outcome, validator.NO_PASSAGE_WITHIN_DISTANCE)
 
     def test_invalid_or_missing_distance_is_rejected(self):
+        """Missing, non-numeric or out-of-range distances are rejected."""
         for distance in (None, "0.3", True, math.nan, math.inf, -0.1, 2.5):
             with self.subTest(distance=distance):
                 scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 2.0})
@@ -202,6 +222,7 @@ class DistanceFilterTests(unittest.TestCase):
         self.assertEqual(result.rejected_passages[0]["reason"], validator.INVALID_DISTANCE)
 
     def test_valid_passages_survive_next_to_invalid_distance(self):
+        """A valid passage is kept when another has an invalid distance."""
         passages = [passage("bad", GENERAL_TEXT + " x", None), passage("good", GENERAL_TEXT)]
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 1.0})
         result = validate(GENERAL_QUESTION, passages, scorer)
@@ -210,7 +231,9 @@ class DistanceFilterTests(unittest.TestCase):
 
 
 class RelevanceTests(unittest.TestCase):
+    """Tests for the MedCPT relevance check (Stage B)."""
     def test_relevant_and_irrelevant_passages(self):
+        """Relevant passages are kept and irrelevant ones are rejected."""
         passages = [passage("rel", GENERAL_TEXT), passage("irr", "Unrelated synthetic text.")]
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 3.5, "Unrelated synthetic text.": -2.0})
         result = validate(GENERAL_QUESTION, passages, scorer)
@@ -225,23 +248,27 @@ class RelevanceTests(unittest.TestCase):
         self.assertEqual(rejection["distance"], 0.3)
 
     def test_no_relevant_passage_is_insufficient(self):
+        """No relevant passage gives INSUFFICIENT evidence."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: -0.5})
         result = validate(GENERAL_QUESTION, [passage("p", GENERAL_TEXT)], scorer)
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
         self.assertEqual(result.outcome, validator.NO_RELEVANT_PASSAGE)
 
     def test_score_at_threshold_counts_as_relevant(self):
+        """A score equal to the threshold counts as relevant."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: THRESHOLD})
         result = validate(GENERAL_QUESTION, [passage("p", GENERAL_TEXT)], scorer)
         self.assertEqual(result.evidence_status, "SUFFICIENT")
 
     def test_distance_and_relevance_are_independent(self):
+        """A close passage is still rejected if MedCPT judges it irrelevant."""
         # Close in ChromaDB distance but judged irrelevant by MedCPT.
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: -3.0})
         result = validate(GENERAL_QUESTION, [passage("p", GENERAL_TEXT, distance=0.01)], scorer)
         self.assertEqual(result.outcome, validator.NO_RELEVANT_PASSAGE)
 
     def test_missing_relevance_threshold_is_a_configuration_error(self):
+        """A missing relevance threshold raises ValidationConfigurationError."""
         with self.assertRaises(ValidationConfigurationError) as context:
             validate_evidence(
                 GENERAL_QUESTION,
@@ -258,29 +285,35 @@ class RelevanceTests(unittest.TestCase):
                     validate(GENERAL_QUESTION, [], make_scorer(GENERAL_QUESTION, {}), relevance_threshold=bad)
 
     def test_invalid_max_distance_is_a_configuration_error(self):
+        """An invalid max_distance raises ValidationConfigurationError."""
         for bad in (None, True, math.inf, "0.6"):
             with self.subTest(max_distance=bad):
                 with self.assertRaises(ValidationConfigurationError):
                     validate(GENERAL_QUESTION, [], make_scorer(GENERAL_QUESTION, {}), max_distance=bad)
 
     def test_empty_question_is_not_a_configuration_error(self):
+        """A blank question raises a plain ValueError, not a validation error."""
         with self.assertRaises(ValueError) as context:
             validate("  ", [passage("p", GENERAL_TEXT)], make_scorer("", {}))
         self.assertNotIsInstance(context.exception, EvidenceValidationError)
 
 
 class CoverageTests(unittest.TestCase):
+    """Tests for aspect coverage on a multi-part question (Stage C)."""
     def setUp(self):
+        """Build the aspect queries and the symptoms and treatment passages."""
         self.symptoms_query = aspect_query(MULTI_QUESTION, "symptoms")
         self.causes_query = aspect_query(MULTI_QUESTION, "causes")
         self.treatment_query = aspect_query(MULTI_QUESTION, "treatment")
         self.passages = [passage("S1", SYMPTOMS_TEXT), passage("S2", TREATMENT_TEXT)]
 
     def scorer(self, aspect_scores, question_scores=None):
+        """Return a fake scorer for the multi-part question with the given aspect scores."""
         question_scores = question_scores or {SYMPTOMS_TEXT: 2.0, TREATMENT_TEXT: 2.0}
         return make_scorer(MULTI_QUESTION, question_scores, aspect_scores)
 
     def test_some_aspects_supported_is_partial(self):
+        """Support for only some aspects gives PARTIAL evidence."""
         scorer = self.scorer({
             (self.symptoms_query, SYMPTOMS_TEXT): 4.0,
             (self.treatment_query, TREATMENT_TEXT): 3.0,
@@ -295,6 +328,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual([p["chunk_id"] for p in result.validated_evidence], ["S1", "S2"])
 
     def test_all_aspects_supported_is_sufficient(self):
+        """Support for every aspect gives SUFFICIENT evidence."""
         causes_text = "Type 2 diabetes is caused by insulin resistance."
         passages = self.passages + [passage("S3", causes_text)]
         scorer = self.scorer(
@@ -312,6 +346,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(len(result.validated_evidence), 3)
 
     def test_no_aspect_supported_is_insufficient(self):
+        """Support for no aspect gives INSUFFICIENT evidence."""
         result = validate(MULTI_QUESTION, self.passages, self.scorer({}))
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
         self.assertEqual(result.outcome, validator.NO_ASPECT_SUPPORTED)
@@ -323,12 +358,14 @@ class CoverageTests(unittest.TestCase):
         )
 
     def test_keyword_alone_is_not_support(self):
+        """An aspect keyword without a good MedCPT score is not support."""
         # The passage mentions "treatment" but MedCPT rejects the aspect query.
         scorer = self.scorer({(self.treatment_query, TREATMENT_TEXT): -1.0})
         result = validate(MULTI_QUESTION, [passage("S2", TREATMENT_TEXT)], scorer)
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
 
     def test_model_score_alone_is_not_support(self):
+        """A passage without an aspect cue is not scored for that aspect."""
         # A high aspect score cannot count without an aspect cue in the text:
         # the pair is never even scored.
         scorer = self.scorer({(self.causes_query, SYMPTOMS_TEXT): 9.0})
@@ -337,6 +374,7 @@ class CoverageTests(unittest.TestCase):
         self.assertNotIn(self.causes_query, scored_queries)
 
     def test_strong_aspect_score_counts_despite_weak_question_score(self):
+        """A strong aspect score keeps a passage that scores low on the full question."""
         # A passage that answers only one part of a multi-part question scores
         # low against the full question but high against its aspect query.
         scorer = self.scorer(
@@ -356,6 +394,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual((rejection["chunk_id"], rejection["reason"]), ("S1", validator.NOT_RELEVANT))
 
     def test_low_question_and_low_aspect_scores_are_not_relevant(self):
+        """A passage with low question and aspect scores is rejected."""
         scorer = self.scorer(
             {(self.symptoms_query, SYMPTOMS_TEXT): -2.0, (self.treatment_query, TREATMENT_TEXT): -0.1},
             {SYMPTOMS_TEXT: -1.0, TREATMENT_TEXT: -0.5},
@@ -374,6 +413,7 @@ class CoverageTests(unittest.TestCase):
         )
 
     def test_aspect_scores_list_only_scored_pairs(self):
+        """Only passage-aspect pairs that were scored appear in aspect_scores."""
         # Only aspects whose cue appears in the passage are scored and listed;
         # passages with no cue for any requested aspect are absent.
         scorer = self.scorer({(self.symptoms_query, SYMPTOMS_TEXT): 4.0})
@@ -384,6 +424,7 @@ class CoverageTests(unittest.TestCase):
         self.assertNotIn("G", result.aspect_scores)
 
     def test_aspect_score_is_ignored_for_general_questions(self):
+        """For a general question only the full-question score is used."""
         # No aspects detected: only the full-question score decides.
         scorer = make_scorer(GENERAL_QUESTION, {TREATMENT_TEXT: -1.0})
         result = validate(GENERAL_QUESTION, [passage("S2", TREATMENT_TEXT)], scorer)
@@ -391,6 +432,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(len(scorer.calls[0]), 1)
 
     def test_single_aspect_question(self):
+        """A single-aspect question is validated with its aspect query."""
         question = "How is diabetes treated?"
         query = aspect_query(question, "treatment")
         scorer = make_scorer(question, {TREATMENT_TEXT: 2.0}, {(query, TREATMENT_TEXT): 2.0})
@@ -399,13 +441,16 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(result.evidence_status, "SUFFICIENT")
 
     def test_scoring_happens_in_one_call(self):
+        """All pairs are scored in a single scorer call."""
         scorer = self.scorer({})
         validate(MULTI_QUESTION, self.passages, scorer)
         self.assertEqual(len(scorer.calls), 1)
 
 
 class OutputCompatibilityTests(unittest.TestCase):
+    """Tests that validation output keeps the retrieval format used by generation."""
     def test_text_metadata_and_chunk_ids_are_preserved(self):
+        """Validated passages keep their text, metadata and chunk ids, and the input is not changed."""
         original = [
             passage("who_doc_page3_chunk0", GENERAL_TEXT, distance=0.21),
             passage("pubmed_doc_page9_chunk2", GENERAL_TEXT + " Also.", 0.33, metadata=None),
@@ -419,6 +464,7 @@ class OutputCompatibilityTests(unittest.TestCase):
         self.assertIsNot(result.validated_evidence[0], original[0])
 
     def test_output_is_accepted_by_generation(self):
+        """Validated evidence can be passed directly to the generator."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 1.0})
         result = validate(GENERAL_QUESTION, [passage("chunk-7", GENERAL_TEXT)], scorer)
         passages, sources, mapping = _prepare_evidence(result.validated_evidence)
@@ -428,6 +474,7 @@ class OutputCompatibilityTests(unittest.TestCase):
         self.assertIn(result.evidence_status, {"SUFFICIENT", "PARTIAL", "INSUFFICIENT"})
 
     def test_invalid_retrieval_data_raises(self):
+        """Malformed retrieval data raises InvalidRetrievedEvidenceError."""
         bad_inputs = [
             "not a list",
             None,
@@ -442,6 +489,7 @@ class OutputCompatibilityTests(unittest.TestCase):
                     validate(GENERAL_QUESTION, bad, make_scorer(GENERAL_QUESTION, {}))
 
     def test_duplicate_chunk_ids_raise_before_scoring(self):
+        """Duplicate chunk ids raise InvalidRetrievedEvidenceError before scoring."""
         # Scores are keyed by chunk_id; a duplicate would overwrite another
         # passage's scores, so it is malformed input, not INSUFFICIENT.
         scorer = make_scorer(MULTI_QUESTION, {})
@@ -468,11 +516,14 @@ def fake_model_modules(tokenizer=None, model=None, load_error=None):
 
 
 class MedCPTModelTests(unittest.TestCase):
+    """Tests for loading and running the MedCPT model, using fake modules."""
     def setUp(self):
+        """Clear the cached MedCPT model before and after each test."""
         validator._get_relevance_model.cache_clear()
         self.addCleanup(validator._get_relevance_model.cache_clear)
 
     def test_model_loading_failure_raises_load_error(self):
+        """A model loading failure raises RelevanceModelLoadError."""
         modules = fake_model_modules(load_error=OSError("model not found"))
         with patch.dict(sys.modules, modules):
             with self.assertRaises(RelevanceModelLoadError) as context:
@@ -483,6 +534,7 @@ class MedCPTModelTests(unittest.TestCase):
         self.assertIsInstance(context.exception, EvidenceValidationError)
 
     def test_inference_failure_raises_inference_error(self):
+        """A failure while scoring raises RelevanceModelInferenceError."""
         model = MagicMock(side_effect=RuntimeError("out of memory"))
         modules = fake_model_modules(tokenizer=MagicMock(return_value={}), model=model)
         with patch.dict(sys.modules, modules):
@@ -493,7 +545,9 @@ class MedCPTModelTests(unittest.TestCase):
         self.assertIsInstance(context.exception.__cause__, RuntimeError)
 
     def test_scorer_failures_raise_inference_error(self):
+        """A scorer that fails or returns bad scores raises RelevanceModelInferenceError."""
         def raising(pairs):
+            """Fake scorer that always fails."""
             raise RuntimeError("boom")
 
         bad_scorers = [
@@ -508,6 +562,7 @@ class MedCPTModelTests(unittest.TestCase):
                     validate(GENERAL_QUESTION, [passage("p", GENERAL_TEXT)], scorer)
 
     def test_model_is_loaded_once_and_batched(self):
+        """The model is loaded once and pairs are scored in batches."""
         logits = MagicMock()
         logits.reshape.return_value.tolist.side_effect = [[1.0] * 8, [2.0] * 2]
         model = MagicMock(return_value=MagicMock(logits=logits))
@@ -526,6 +581,7 @@ class MedCPTModelTests(unittest.TestCase):
         self.assertTrue(first_call.kwargs["truncation"])
 
     def test_technical_failure_is_never_insufficient(self):
+        """A technical scoring failure raises an error instead of giving INSUFFICIENT."""
         with self.assertRaises(EvidenceValidationError):
             validate(GENERAL_QUESTION, [passage("p", GENERAL_TEXT)], lambda pairs: [])
 
