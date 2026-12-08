@@ -21,8 +21,7 @@ from src.generation.prompt import RETRY_INSTRUCTION, SYSTEM_PROMPT, build_user_p
 
 SUPPORTED_EVIDENCE_STATUSES = frozenset({"SUFFICIENT", "PARTIAL", "INSUFFICIENT"})
 INSUFFICIENT_EVIDENCE_MESSAGE = (
-    "I cannot answer this question from the available validated evidence. "
-    "Please consult a qualified healthcare professional for guidance."
+    "I cannot answer this question from the provided documents."
 )
 # Added by the application (not the model) after a PARTIAL answer, so the
 # statement of what is missing always matches evidence validation.

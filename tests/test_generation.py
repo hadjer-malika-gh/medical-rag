@@ -94,7 +94,10 @@ class GenerationTests(unittest.TestCase):
         chat.assert_not_called()
         self.assertEqual(result.status, "refused")
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
-        self.assertIn("cannot answer", result.answer)
+        self.assertEqual(
+            result.answer,
+            "I cannot answer this question from the provided documents.",
+        )
 
     @patch("src.generation.generator.ollama.chat")
     def test_partial_evidence_is_passed_to_ollama(self, chat) -> None:
