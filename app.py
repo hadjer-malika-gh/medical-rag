@@ -73,12 +73,14 @@ def _sources_table(result: PipelineResult) -> list[list]:
 
 
 def _status_markdown(result: PipelineResult) -> str:
+    """Build the Markdown status panel: status, evidence level, aspects, time and failed stage."""
     lines = [f"**Status:** {STATUS_BADGES[result.status]}"]
     if result.evidence_status:
         lines.append(f"**Evidence:** {result.evidence_status}")
     validation = result.validation
     if validation and validation.requested_aspects:
         def labels(names):
+            """Join aspect names as readable labels, or return "none" when empty."""
             return ", ".join(ASPECT_LABELS.get(n, n) for n in names) or "none"
 
         lines.append(f"**Covered aspects:** {labels(validation.covered_aspects)}")
@@ -93,6 +95,7 @@ def _status_markdown(result: PipelineResult) -> str:
 
 
 def _evidence_markdown(result: PipelineResult) -> str:
+    """Describe each retrieved passage in Markdown, marked as kept or rejected with its scores."""
     if not result.retrieved:
         return "_No passages retrieved._"
     validation = result.validation
@@ -116,6 +119,7 @@ def _evidence_markdown(result: PipelineResult) -> str:
 
 
 def _final_outputs(result: PipelineResult):
+    """Return the answer, status, sources table and evidence text shown in the UI."""
     answer = _strip_sources_section(result.answer)
     if result.status == "error" and result.error:
         answer += f"\n\n_Technical detail: {result.error}_"
@@ -137,6 +141,7 @@ def ask(question: str):
     outcome: dict = {}
 
     def run() -> None:
+        """Run the pipeline in a background thread and signal the end with None."""
         try:
             outcome["result"] = answer_question(question, on_token=updates.put)
         except Exception as error:  # noqa: BLE001 - shown to the user below
