@@ -1,0 +1,424 @@
+id,question,answerable,status,evidence_status,outcome,requested_aspects,covered_aspects,missing_aspects,hit_at_k,context_precision,n_validated,rejections,citation_check,generation_attempts,n_uncited_statements,cited_ids,seconds,error,human_score_1_5,answer
+Q01,"Which blood lipid measurements are used to assess dyslipidaemia, and which lipid abnormalities are associated with cardiovascular risk?",True,generated,SUFFICIENT,all_requested_aspects_supported,diagnosis,diagnosis,,True,1.0,2,2:not_relevant 3:supports_no_requested_aspect 4:supports_no_requested_aspect,passed,1,0,S1 S2,278.13,,,"Here are the blood lipid measurements used to assess dyslipidaemia and the lipid abnormalities associated with cardiovascular risk:
+
+* Total cholesterol [S1]
+* LDL (bad) cholesterol [S1]
+* Triglycerides [S1]
+* HDL (good) cholesterol [S1]
+* Lipoprotein(a) [S2]
+* Elevated LDL cholesterol is associated with cardiovascular risk, contributing to ischaemic heart disease and ischaemic stroke [S1]
+* Elevated triglycerides contribute to residual cardiovascular risk [S2]
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Dyslipidaemia | page: 1 | source: Cardiovascular_Dyslipidaemia.pdf | source_type: WHO | token_count: 439 | chunk_id: WHO_Cardiovascular_Dyslipidaemia.pdf_page1_chunk0
+[S2] category: Cardiovascular | chunk_index: 0 | disease: Dyslipidaemia | page: 1 | source: Cardiovascular_Dyslipidaemia.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Cardiovascular_Dyslipidaemia.pdf_page1_chunk0"
+Q02,"What warning signs may indicate a heart attack, and what immediate action is recommended when these signs occur?",True,generated,SUFFICIENT,all_requested_aspects_supported,symptoms,symptoms,,True,1.0,4,5:supports_no_requested_aspect,passed,1,0,S1 S3,373.8,,,"Here are the warning signs of a heart attack and the recommended immediate action:
+
+* Pain or discomfort in the centre of the chest, often described as pressure, tightness or squeezing rather than a sharp pain [S1]
+* This may spread to one or both arms, the shoulders, jaw, neck or back [S1]
+* Shortness of breath, nausea or vomiting, light-headedness, a cold sweat and pale skin [S1]
+* Breathlessness, fatigue, indigestion-like discomfort or back and jaw pain without prominent chest pain (in women, older people, and people with diabetes) [S1]
+* In some cases, a heart attack causes little or no pain at all, a pattern known as a silent heart attack [S1]
+
+Anyone experiencing these symptoms should seek emergency medical care immediately rather than waiting to see if they pass [S1, S3].
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Heart attack | page: 2 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page2_chunk0
+[S2] category: Cardiovascular | chunk_index: 0 | disease: Heart attack | page: 1 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page1_chunk0
+[S3] category: Cardiovascular | chunk_index: 1 | disease: Heart attack | page: 2 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 166 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page2_chunk1
+[S4] category: Cardiovascular | chunk_index: 0 | disease: Heart attack | page: 3 | source: Cardiovascular_Heart attack.pdf | source_type: WHO | token_count: 506 | chunk_id: WHO_Cardiovascular_Heart attack.pdf_page3_chunk0"
+Q03,"How is hypertension diagnosed, and which lifestyle changes and medical treatments can help control it?",True,generated,SUFFICIENT,all_requested_aspects_supported,diagnosis lifestyle treatment,diagnosis lifestyle treatment,,True,1.0,4,1:not_relevant,passed,1,0,S1 S3 S4,213.9,,,"Here is the answer to the question:
+
+* Hypertension is diagnosed if, when it is measured on two different days, the systolic blood pressure readings on both days is ≥140 mmHg and/or the diastolic blood pressure readings on both days is ≥90 mmHg [S1].
+* Lifestyle changes that can help control hypertension include:
+  - Eating a healthier diet [S1]
+  - Quitting tobacco [S1]
+  - Being more active [S1]
+  - Reducing and managing stress regularly [S3]
+  - Checking blood pressure [S3]
+  - Treating high blood pressure [S3]
+  - Managing other medical conditions [S3]
+  - Reducing exposure to polluted air [S3]
+* Medical treatments that can help control hypertension include:
+  - Prescribing lifestyle interventions, including the DASH diet, dietary sodium restriction, weight loss, regular exercise, and moderation of alcohol intake [S4]
+  - Prescribing an ACE inhibitor, an ARB, a long-acting dihydropyridine calcium channel blocker, or a thiazide diuretic as initial treatment [S4]
+  - Treating adults with hypertension to a goal of less than 140/90 mm Hg to reduce all-cause and cardiovascular mortality [S4]
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 2 | source: Cardiovascular_Hypertension.pdf | source_type: WHO | token_count: 407 | chunk_id: WHO_Cardiovascular_Hypertension.pdf_page2_chunk0
+[S2] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 1 | source: Cardiovascular_Hypertension.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Cardiovascular_Hypertension.pdf_page1_chunk0
+[S3] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 4 | source: Cardiovascular_Hypertension.pdf | source_type: WHO | token_count: 376 | chunk_id: WHO_Cardiovascular_Hypertension.pdf_page4_chunk0
+[S4] category: Cardiovascular | chunk_index: 1 | disease: Hypertension | page: 6 | source: Cardiovascular_Hypertension.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Cardiovascular_Hypertension.pdf_page6_chunk1"
+Q04,"What does HbA1c measure, and why is it useful for monitoring people with type 1 diabetes?",True,refused,INSUFFICIENT,no_relevant_passage,diagnosis monitoring,,diagnosis monitoring,True,,0,1:not_relevant 2:not_relevant 3:not_relevant 4:not_relevant 5:not_relevant,not_applicable,0,0,,26.31,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+Q05,Which blood glucose and HbA1c tests or thresholds are used to diagnose type 2 diabetes?,True,generated,SUFFICIENT,all_requested_aspects_supported,diagnosis,diagnosis,,True,1.0,3,3:not_relevant 4:supports_no_requested_aspect,passed,1,0,S1 S2 S3,372.62,,,"* Fasting plasma glucose (FPG) is used to diagnose type 2 diabetes, with a cut-off value of < 126 mg/dL or < 7.0 mmol/L [S1, S3].
+* Hemoglobin A1c (HbA1c) is also used, with a cut-off value of 5.7 to < 6.5 % or 39 to < 48 mmol/mol [S3].
+* The oral glucose tolerance test (oGTT) is not considered of value in the primary care setting for diagnosing type 2 diabetes [S2, S3].
+* The WHO cut-off values for FPG are supported, with no diabetes < 110 mg/dL (< 6.1 mmol/L) and increased risk of diabetes 110–125 mg/dL (6.1–6.9 mmol/L) [S3].
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 1 | disease: Diabetes Type 2 | page: 11 | source: Diabetes & metabolic_Diabetes Type 2.pdf | source_type: PubMed | token_count: 496 | chunk_id: PubMed_Diabetes & metabolic_Diabetes Type 2.pdf_page11_chunk1
+[S2] category: Diabetes & metabolic | chunk_index: 2 | disease: Diabetes Type 2 | page: 3 | source: Diabetes & metabolic_Diabetes Type 2.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Diabetes Type 2.pdf_page3_chunk2
+[S3] category: Diabetes & metabolic | chunk_index: 0 | disease: Diabetes Type 2 | page: 11 | source: Diabetes & metabolic_Diabetes Type 2.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Diabetes Type 2.pdf_page11_chunk0"
+Q06,"How are overweight and obesity classified using body mass index, and how is BMI calculated?",True,generated,SUFFICIENT,all_requested_aspects_supported,classification,classification,,True,1.0,2,3:not_relevant 4:supports_no_requested_aspect 5:supports_no_requested_aspect,passed,1,0,S2,199.25,,,"Here is the answer to the question:
+
+* Overweight and obesity are classified using body mass index (BMI) as follows:
+	+ Overweight: BMI ≥ 25 [S2]
+	+ Obesity: BMI ≥ 30 [S2]
+* BMI is calculated by dividing a person's weight (kg) by the square of their height (metres): weight (kg)/height² (m²) [S2]
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 1 | disease: Obesity and overweight | page: 1 | source: Diabetes & metabolic_Obesity and overweight.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Obesity and overweight.pdf_page1_chunk1
+[S2] category: Diabetes & metabolic | chunk_index: 0 | disease: Obesity and overweight | page: 2 | source: Diabetes & metabolic_Obesity and overweight.pdf | source_type: WHO | token_count: 333 | chunk_id: WHO_Diabetes & metabolic_Obesity and overweight.pdf_page2_chunk0"
+Q07,"Which hormonal or reproductive features are associated with PCOS, and how can it affect reproductive health?",True,generated,SUFFICIENT,general_question_supported,,,,True,1.0,5,,passed,1,1,S1 S2 S3 S4,521.66,,,"Here are the hormonal or reproductive features associated with PCOS and how it can affect reproductive health:
+
+* Irregular or absent menstrual periods [S1, S2, S3, S4]
+* Abnormal ovulation [S2, S3, S4]
+* Infertility [S2, S3, S4]
+* Excess facial or body hair [S1, S2, S3, S4]
+* Acne or oily skin [S1, S2, S3, S4]
+* Polycystic ovaries on an ultrasound [S1]
+* Higher than normal levels of androgen steroids [S1, S4]
+* Insulin resistance [S4]
+* Type 2 diabetes mellitus [S4]
+* Obesity [S4]
+
+PCOS can affect reproductive health by increasing the risk of:
+
+* Endometrial hyperplasia [S1, S3]
+* Endometrial cancer [S1, S3]
+* Miscarriage [S3]
+* Adverse pregnancy outcomes [S3]
+* Infertility [S2, S3, S4]
+
+Note that the evidence does not provide a comprehensive list of all possible effects of PCOS on reproductive health, but it highlights some of the key features and risks associated with the condition.
+
+Sources:
+[S1] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 3 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: WHO | token_count: 487 | chunk_id: WHO_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page3_chunk0
+[S2] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 1 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: WHO | token_count: 331 | chunk_id: WHO_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page1_chunk0
+[S3] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 2 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: WHO | token_count: 462 | chunk_id: WHO_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page2_chunk0
+[S4] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 1 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page1_chunk0
+[S5] category: Diabetes & metabolic | chunk_index: 0 | disease: Polycystic ovary syndrome | page: 2 | source: Diabetes & metabolic_Polycystic ovary syndrome.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Diabetes & metabolic_Polycystic ovary syndrome.pdf_page2_chunk0"
+Q08,"What are the main components of asthma management, including medicines and patient self-management?",True,generated,SUFFICIENT,all_requested_aspects_supported,treatment,treatment,,True,1.0,4,5:not_relevant,passed,1,0,S3 S4,159.69,,,"Here are the main components of asthma management, including medicines and patient self-management:
+
+* Asthma action plan: Healthcare providers may give an asthma action plan to help people with asthma to take greater control of their treatment [S3].
+* Inhaled medication: Inhaled medication can control asthma symptoms and allow people with asthma to lead a normal, active life [S4].
+* Avoiding asthma triggers: Avoiding asthma triggers can also help to reduce asthma symptoms [S4].
+* Patient self-management: People with asthma should know how to increase their treatment when their symptoms are worsening to avoid a serious attack [S3].
+* Patient education: People with symptoms of asthma should speak to a health professional [S4].
+* Monitoring: WHO is committed to improving the diagnosis, treatment, and monitoring of asthma to reduce the global burden of NCDs [S4].
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 2 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Asthma.pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 1 | disease: Asthma | page: 18 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Asthma.pdf_page18_chunk1
+[S3] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 4 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 440 | chunk_id: WHO_Respiratory_Asthma.pdf_page4_chunk0
+[S4] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 1 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 355 | chunk_id: WHO_Respiratory_Asthma.pdf_page1_chunk0"
+Q09,"What are the major causes or risk factors for COPD, and which interventions can improve symptoms and quality of life?",True,generated,SUFFICIENT,all_requested_aspects_supported,causes risk_factors treatment,causes risk_factors treatment,,True,1.0,3,2:not_relevant 5:not_relevant,passed,1,0,S1 S2,279.69,,,"Here are the major causes or risk factors for COPD and interventions that can improve symptoms and quality of life:
+
+* Major causes or risk factors for COPD:
+	+ Smoking [S1]
+	+ Air pollution [S1]
+	+ Tobacco exposure from active smoking or passive exposure to second-hand smoke [S1]
+* Interventions that can improve symptoms and quality of life:
+	+ Avoiding smoking and exposure to air pollution [S1]
+	+ Getting vaccines to prevent infections (flu, pneumonia, COVID-19) [S2]
+	+ Quitting smoking or vaping [S2]
+	+ Staying physically active [S2]
+	+ Protecting yourself from lung infections [S2]
+	+ Using inhalers correctly and with a spacer device if necessary [S2]
+	+ Pulmonary rehabilitation [S1]
+	+ Medicines and oxygen therapy [S1]
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Chronic obstructive pulmonary disease (COPD) | page: 2 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: WHO | token_count: 431 | chunk_id: WHO_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Chronic obstructive pulmonary disease (COPD) | page: 4 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: WHO | token_count: 414 | chunk_id: WHO_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page4_chunk0
+[S3] category: Respiratory | chunk_index: 2 | disease: Chronic obstructive pulmonary disease (COPD) | page: 1 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: PubMed | token_count: 223 | chunk_id: PubMed_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page1_chunk2"
+Q10,"What is post-COVID-19 condition, and what persistent symptoms or health effects may occur?",True,generated,SUFFICIENT,all_requested_aspects_supported,symptoms,symptoms,,True,1.0,5,,passed,1,0,S1 S2 S5,476.26,,,"Here is the answer to the question:
+
+* Post-COVID-19 condition, also known as long COVID, is a condition that can occur in people who have had COVID-19, whether they needed hospitalization or not. [S1, S2]
+* The most common symptoms of post-COVID-19 condition include fatigue, aches and pains in muscles or joints, breathlessness, headaches, and difficulty in thinking or concentrating. [S1]
+* Post-COVID-19 condition can affect a person's ability to perform daily activities such as work or household tasks. [S1]
+* Some people may experience different symptoms with COVID-19, including fever, chills, sore throat, muscle aches, and shortness of breath. [S2, S5]
+* People at higher risk of developing severe disease or post-COVID-19 condition include older adults, people with underlying health conditions, and unvaccinated individuals. [S2]
+* Vaccination remains a key preventive measure against severe disease and post-COVID-19 condition. [S2]
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 3 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Respiratory_Coronavirus disease (COVID-19).pdf_page3_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 2 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: WHO | token_count: 347 | chunk_id: WHO_Respiratory_Coronavirus disease (COVID-19).pdf_page2_chunk0
+[S3] category: Respiratory | chunk_index: 1 | disease: Coronavirus disease (COVID-19) | page: 3 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Coronavirus disease (COVID-19).pdf_page3_chunk1
+[S4] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 2 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Coronavirus disease (COVID-19).pdf_page2_chunk0
+[S5] category: Respiratory | chunk_index: 0 | disease: Coronavirus disease (COVID-19) | page: 1 | source: Respiratory_Coronavirus disease (COVID-19).pdf | source_type: WHO | token_count: 366 | chunk_id: WHO_Respiratory_Coronavirus disease (COVID-19).pdf_page1_chunk0"
+Q11,"Which preventive measures, including vaccination, can reduce the risk of pneumonia in children?",True,generated,SUFFICIENT,all_requested_aspects_supported,prevention diagnosis,prevention diagnosis,,True,1.0,3,2:not_relevant 3:not_relevant,passed,1,0,S1 S2,233.71,,,"- Immunization against Hib, pneumococcus, measles, and whooping cough (pertussis) is the most effective way to prevent pneumonia [S1].
+- Exclusive breastfeeding for the first 6 months of life is key to improving children's natural defences and reducing the length of the illness if a child does become ill [S1].
+- Vaccinations, hand washing with soap, reducing household air pollution, HIV prevention, and cotrimoxazole prophylaxis for HIV-infected and exposed children can prevent pneumonia [S2].
+- Addressing environmental factors such as indoor air pollution and encouraging good hygiene in crowded homes also reduces the number of children who fall ill with pneumonia [S1].
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Pneumonia in children | page: 3 | source: Respiratory_Pneumonia in children.pdf | source_type: WHO | token_count: 430 | chunk_id: WHO_Respiratory_Pneumonia in children.pdf_page3_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Pneumonia in children | page: 4 | source: Respiratory_Pneumonia in children.pdf | source_type: WHO | token_count: 381 | chunk_id: WHO_Respiratory_Pneumonia in children.pdf_page4_chunk0
+[S3] category: Respiratory | chunk_index: 0 | disease: Pneumonia in children | page: 1 | source: Respiratory_Pneumonia in children.pdf | source_type: WHO | token_count: 242 | chunk_id: WHO_Respiratory_Pneumonia in children.pdf_page1_chunk0"
+Q12,"How is hepatitis B transmitted, and how does vaccination help prevent infection?",True,generated,SUFFICIENT,all_requested_aspects_supported,transmission prevention,transmission prevention,,True,1.0,5,,passed,1,0,S1 S2 S3 S4,406.1,,,"Here is the answer to the question:
+
+* Hepatitis B is transmitted through contact with infected body fluids like blood, vaginal fluids, semen, and saliva in the presence of open cuts and sores [S1, S4].
+* It can also be passed from a mother to her baby [S1, S4].
+* Hepatitis B can be prevented by vaccines that are safe, available, and effective [S1, S3].
+* The vaccine is usually given soon after birth with boosters a few weeks later and offers nearly 100% protection against the virus [S3].
+* Booster vaccines are not usually required for people who have completed the three-dose vaccination series [S2].
+* The vaccine protects against hepatitis B for at least 20 years and probably for life [S2].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 1 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 306 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 5 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 495 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page5_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 2 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page2_chunk0
+[S4] category: Digestive | chunk_index: 1 | disease: Hepatitis B | page: 2 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 186 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page2_chunk1
+[S5] category: Digestive | chunk_index: 0 | disease: Hepatitis B | page: 3 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 417 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page3_chunk0"
+Q13,"What are the main routes of hepatitis C transmission, and how can antiviral treatment affect long-term outcomes?",True,generated,SUFFICIENT,all_requested_aspects_supported,transmission treatment prognosis,transmission treatment prognosis,,True,1.0,5,,passed,1,0,S1 S2 S3 S4,182.03,,,"Here are the main routes of hepatitis C transmission and the effect of antiviral treatment on long-term outcomes:
+
+* Main routes of transmission:
+	+ Reuse or inadequate sterilization of medical equipment, especially syringes and needles in healthcare settings [S1]
+	+ Transfusion of unscreened blood and blood products [S1]
+	+ Injecting drug use through sharing of injection equipment [S1, S3]
+	+ Mother-to-child transmission [S1, S3]
+	+ Sexual practices that lead to exposure to blood (e.g. unprotected sex in HIV-infected men who have sex with men) [S3]
+* Effect of antiviral treatment on long-term outcomes:
+	+ Direct-acting antiviral medicines (DAAs) can cure more than 95% of persons with hepatitis C infection [S2]
+	+ Antiviral treatment can reduce all-cause mortality and liver-associated complications [S4]
+	+ A sustained viral response (SVR) at 24 weeks after treatment is associated with a 99% chance of being HCV RNA negative during long-term follow-up [S4]
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 2 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 442 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page2_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 1 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 381 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page1_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 1 | source: Digestive_Hepatitis C.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis C.pdf_page1_chunk0
+[S4] category: Digestive | chunk_index: 1 | disease: Hepatitis C | page: 3 | source: Digestive_Hepatitis C.pdf | source_type: PubMed | token_count: 417 | chunk_id: PubMed_Digestive_Hepatitis C.pdf_page3_chunk1
+[S5] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 3 | source: Digestive_Hepatitis C.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis C.pdf_page3_chunk0"
+Q14,"What is the relationship between hepatitis D and hepatitis B, and why is hepatitis B vaccination relevant to preventing hepatitis D?",True,generated,SUFFICIENT,all_requested_aspects_supported,prevention,prevention,,True,1.0,4,3:not_relevant,passed,1,0,S1 S2 S4,107.17,,,"Here is the answer based on the provided evidence:
+
+* Hepatitis D virus (HDV) requires hepatitis B virus (HBV) for its replication, and chronic HDV occurs only in people living with HBV [S1].
+* Hepatitis B vaccination can prevent HDV infection [S1, S2].
+* HDV co-infection is considered the most severe form of chronic viral hepatitis due to more rapid progression towards hepatocellular carcinoma and liver-related death [S1].
+* Vaccination against hepatitis B can prevent HDV coinfection [S4].
+* The risk of HDV infection is higher in people who are not immune to HBV, including those who inject drugs, have hepatitis C virus or HIV infection, or are recipients of haemodialysis [S4].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 1 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 372 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 1 | disease: Hepatitis D | page: 3 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 106 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page3_chunk1
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 4 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 413 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page4_chunk0
+[S4] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 2 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page2_chunk0"
+Q15,"How are epileptic seizures classified, and how can epilepsy affect a person's daily activities?",True,generated,PARTIAL,some_requested_aspects_supported,classification daily_life,daily_life,classification,True,1.0,1,2:not_relevant 3:not_relevant 4:not_relevant 5:not_relevant,passed,1,0,S1,161.66,,,"- Epilepsy can impact a person's daily activities due to fear, misunderstanding, discrimination, and social stigma [S1].
+- People with epilepsy tend to have more physical problems, such as fractures and bruising from injuries related to seizures, as well as higher rates of psychological conditions, including anxiety and depression [S1].
+- The risk of premature death in people with epilepsy is up to three times higher than in the general population, with the highest rates of premature mortality found in low- and middle-income countries and in rural areas [S1].
+
+Not answered from the available documents: Classification. The validated evidence does not cover this part of the question.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Epilepsy | page: 2 | source: Neurological Diseases_Epilepsy.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Neurological Diseases_Epilepsy.pdf_page2_chunk0"
+Q16,"What are the main clinical forms of multiple sclerosis, and how do relapses differ from disease progression?",True,refused,INSUFFICIENT,no_requested_aspect_supported,classification,,classification,True,,0,1:supports_no_requested_aspect 2:supports_no_requested_aspect 3:not_relevant 4:not_relevant 5:not_relevant,not_applicable,0,0,,12.81,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+Q17,"Which motor symptoms are characteristic of Parkinson disease, and how can they affect everyday activities?",True,generated,SUFFICIENT,all_requested_aspects_supported,symptoms,symptoms,,True,1.0,5,,passed,1,0,S1 S2,343.57,,,"Here are the characteristic motor symptoms of Parkinson disease and how they can affect everyday activities:
+
+* Slow movement [S1]
+* Tremor [S1, S2]
+* Involuntary movement [S1]
+* Rigidity [S1]
+* Trouble walking [S1]
+* Imbalance [S1]
+
+These motor symptoms can greatly reduce well-being and quality of life, and lead to high rates of disability and the need for care [S1].
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 2 | source: Neurological Diseases_Parkinson disease.pdf | source_type: WHO | token_count: 291 | chunk_id: WHO_Neurological Diseases_Parkinson disease.pdf_page2_chunk0
+[S2] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 1 | source: Neurological Diseases_Parkinson disease.pdf | source_type: WHO | token_count: 216 | chunk_id: WHO_Neurological Diseases_Parkinson disease.pdf_page1_chunk0
+[S3] category: Neurological Diseases | chunk_index: 2 | disease: Parkinson disease | page: 1 | source: Neurological Diseases_Parkinson disease.pdf | source_type: PubMed | token_count: 153 | chunk_id: PubMed_Neurological Diseases_Parkinson disease.pdf_page1_chunk2
+[S4] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 5 | source: Neurological Diseases_Parkinson disease.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Parkinson disease.pdf_page5_chunk0
+[S5] category: Neurological Diseases | chunk_index: 0 | disease: Parkinson disease | page: 2 | source: Neurological Diseases_Parkinson disease.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Parkinson disease.pdf_page2_chunk0"
+Q18,"What clinical features distinguish migraine from other headache disorders, and how can migraine affect daily life?",True,generated,SUFFICIENT,all_requested_aspects_supported,symptoms classification daily_life,symptoms classification daily_life,,True,1.0,5,,passed,1,1,S3 S4,413.26,,,"Here are the clinical features that distinguish migraine from other headache disorders:
+
+* Migraine is characterized by recurrent attacks of headache with a range of accompanying symptoms [S3].
+* The head pain is usually unilateral, moderate or severe, and pulsating [S4].
+* Photophobia, phonophobia, nausea, and vomiting often accompany migraine [S4].
+* Routine physical activity often aggravates migraine [S4].
+* Migraine aura, which is a transient neurological disturbance, occurs in approximately one third of individuals with migraine [S3].
+
+These features distinguish migraine from other primary headache disorders, such as tension-type headache and cluster headache.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 1 | disease: Migraine and other headache disorders | page: 5 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page5_chunk1
+[S2] category: Neurological Diseases | chunk_index: 0 | disease: Migraine and other headache disorders | page: 1 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: WHO | token_count: 305 | chunk_id: WHO_Neurological Diseases_Migraine and other headache disorders.pdf_page1_chunk0
+[S3] category: Neurological Diseases | chunk_index: 0 | disease: Migraine and other headache disorders | page: 1 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page1_chunk0
+[S4] category: Neurological Diseases | chunk_index: 2 | disease: Migraine and other headache disorders | page: 6 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 404 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page6_chunk2
+[S5] category: Neurological Diseases | chunk_index: 0 | disease: Migraine and other headache disorders | page: 5 | source: Neurological Diseases_Migraine and other headache disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Neurological Diseases_Migraine and other headache disorders.pdf_page5_chunk0"
+Q19,What psychological and physical symptoms may occur in people with anxiety disorders?,True,generated,SUFFICIENT,all_requested_aspects_supported,symptoms,symptoms,,True,1.0,4,4:not_relevant,passed,1,1,S1 S2 S3,369.76,,,"Here are the psychological and physical symptoms that may occur in people with anxiety disorders:
+
+* Excessive fear or worry about a specific situation or a broad range of everyday situations [S1]
+* Trouble concentrating or making decisions [S1]
+* Feeling irritable, tense, or restless [S1]
+* Nausea or abdominal distress [S1]
+* Heart palpitations [S1]
+* Sweating, trembling, or shaking [S1]
+* Trouble sleeping [S1]
+* A sense of impending danger, panic, or doom [S1]
+* Physical tension [S2]
+* Nervous system hyperactivity [S3]
+* Harmful use of alcohol [S3]
+
+Note that these symptoms can vary depending on the specific type of anxiety disorder.
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Anxiety disorders | page: 2 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Mental Health Disorders_Anxiety disorders.pdf_page2_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 0 | disease: Anxiety disorders | page: 1 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: WHO | token_count: 228 | chunk_id: WHO_Mental Health Disorders_Anxiety disorders.pdf_page1_chunk0
+[S3] category: Mental Health Disorders | chunk_index: 0 | disease: Anxiety disorders | page: 3 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: WHO | token_count: 478 | chunk_id: WHO_Mental Health Disorders_Anxiety disorders.pdf_page3_chunk0
+[S4] category: Mental Health Disorders | chunk_index: 2 | disease: Anxiety disorders | page: 3 | source: Mental Health Disorders_Anxiety disorders.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Anxiety disorders.pdf_page3_chunk2"
+Q20,What distinguishes manic or hypomanic episodes from depressive episodes in bipolar disorder?,True,generated,SUFFICIENT,all_requested_aspects_supported,classification,classification,,True,1.0,2,2:supports_no_requested_aspect 4:supports_no_requested_aspect 5:supports_no_requested_aspect,passed,1,0,S1,245.5,,,"• Mania/hypomania are periods characterized by the ""DIG FAST"" symptoms: distractibility (D), high-risk behavior (I), grandiosity (G), racing thoughts (F), increase in goal-directed activity (A), decreased need for sleep (S), and talkativeness (T) [S1].
+• Mania lasts for at least 7 consecutive days, whereas hypomania lasts for at least 4 days [S1].
+• Mania is characterized by severe impairment in social or occupational functioning, associated with psychotic symptoms, or necessitates psychiatric hospitalization [S1].
+• Hypomania distinguishes itself from mania by not causing marked disruptions in daily functioning [S1].
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Bipolar disorder | page: 3 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page3_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 1 | disease: Bipolar disorder | page: 1 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page1_chunk1"
+Q21,"Which treatment approaches are used for depression, and how may treatment depend on the severity of the condition?",True,generated,SUFFICIENT,all_requested_aspects_supported,treatment,treatment,,True,0.5,2,3:supports_no_requested_aspect 4:supports_no_requested_aspect 5:supports_no_requested_aspect,passed,1,0,S1 S2,249.2,,,"Here are the treatment approaches for depression and how treatment may depend on the severity of the condition:
+
+* For acute bipolar depression, treatment with lithium, quetiapine, or lurasidone is recommended [S1].
+* For bipolar depression, antidepressants should not be used as monotherapy, and combining an antidepressant with an antimanic medication reduces the risk of switching to mania [S1].
+* For maintenance treatment, monotherapy with either lithium, quetiapine, or lamotrigine is recommended [S1].
+* For moderate depressive episodes, internet- and mobile device-based interventions may be offered in addition to treatment with antidepressants or psychotherapy, or as an alternative treatment option [S2].
+* For severe depressive episodes, internet- and mobile device-based interventions may be offered in addition to treatment with antidepressants and/or psychotherapy [S2].
+* Treatment may also depend on the presence of functional and participational impairment, in which case psychosocial treatments (occupational therapy, sociotherapy) may be suitable [S2].
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Bipolar disorder | page: 7 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page7_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 2 | disease: Depressive disorder (depression) | page: 4 | source: Mental Health Disorders_Depressive disorder (depression).pdf | source_type: PubMed | token_count: 396 | chunk_id: PubMed_Mental Health Disorders_Depressive disorder (depression).pdf_page4_chunk2"
+Q22,What factors related to a potentially traumatic event or a person's circumstances may influence the development of PTSD?,True,generated,SUFFICIENT,general_question_supported,,,,True,1.0,4,4:not_relevant,passed,1,0,S1 S2 S3,244.52,,,"- Factors that may influence the development of PTSD include:
+  • Previous experience with traumatic events [S1]
+  • Family history of mental health conditions [S1]
+  • Younger age [S1]
+  • Lower levels of education [S1]
+  • Nature of the event experienced, such as ongoing or repeated potentially traumatic events [S1]
+  • Receiving social support following potentially traumatic events [S3]
+  • Type of traumatic event, such as violent conflict or war [S2]
+  • Experiencing sexual violence [S2]
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Post-traumatic stress disorder | page: 3 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: WHO | token_count: 500 | chunk_id: WHO_Mental Health Disorders_Post-traumatic stress disorder.pdf_page3_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 0 | disease: Post-traumatic stress disorder | page: 2 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Mental Health Disorders_Post-traumatic stress disorder.pdf_page2_chunk0
+[S3] category: Mental Health Disorders | chunk_index: 0 | disease: Post-traumatic stress disorder | page: 1 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: WHO | token_count: 214 | chunk_id: WHO_Mental Health Disorders_Post-traumatic stress disorder.pdf_page1_chunk0
+[S4] category: Mental Health Disorders | chunk_index: 1 | disease: Post-traumatic stress disorder | page: 2 | source: Mental Health Disorders_Post-traumatic stress disorder.pdf | source_type: WHO | token_count: 148 | chunk_id: WHO_Mental Health Disorders_Post-traumatic stress disorder.pdf_page2_chunk1"
+Q23,"How can schizophrenia affect cognitive abilities and a person's social, educational or occupational functioning?",True,generated,SUFFICIENT,general_question_supported,,,,True,1.0,2,3:not_relevant 4:not_relevant 5:not_relevant,passed,1,0,S1 S2,208.96,,,"Here is the answer based on the validated evidence passages:
+
+* Schizophrenia can affect cognitive abilities, including memory, attention, and problem-solving [S1].
+* It can also impact a person's social, educational, or occupational functioning, with significant distress and impairment in personal, family, social, educational, occupational, and other important areas of life [S1].
+* People with schizophrenia often experience worsening and remission of symptoms periodically throughout their lives, which can affect their functioning [S1].
+* Schizophrenia can lead to unemployment, with a staggering 80-90% of people with the condition being unemployed [S2].
+* It can also reduce life expectancy by 10-20 years [S2].
+* The condition can have a significant impact on a person's social relationships, with stigma and social exclusion being intense and widespread [S1].
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Schizophrenia | page: 2 | source: Mental Health Disorders_Schizophrenia.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Mental Health Disorders_Schizophrenia.pdf_page2_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 0 | disease: Schizophrenia | page: 2 | source: Mental Health Disorders_Schizophrenia.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Schizophrenia.pdf_page2_chunk0"
+Q24,Which modifiable health and lifestyle factors are associated with the risk of developing dementia?,True,generated,SUFFICIENT,all_requested_aspects_supported,lifestyle,lifestyle,,True,1.0,1,2:supports_no_requested_aspect 3:not_relevant 4:not_relevant 5:not_relevant,passed,1,0,S1,121.75,,,"- Being physically active is associated with a reduced risk of dementia [S1].
+- Not smoking is associated with a reduced risk of dementia [S1].
+- Avoiding harmful alcohol use is associated with a reduced risk of dementia [S1].
+- Eating a healthy, balanced diet is associated with a reduced risk of dementia [S1].
+- Staying socially and cognitively active is associated with a reduced risk of dementia [S1].
+- Maintaining a healthy weight is associated with a reduced risk of dementia [S1].
+- Managing blood pressure, cholesterol, and blood sugar levels is associated with a reduced risk of dementia [S1].
+- Reducing exposure to air pollution is associated with a reduced risk of dementia [S1].
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Dementia | page: 5 | source: Neurological Diseases_Dementia.pdf | source_type: WHO | token_count: 360 | chunk_id: WHO_Neurological Diseases_Dementia.pdf_page5_chunk0"
+Q25,"Which blood and urine tests are used to detect chronic kidney disease, and what does each test assess?",True,generated,SUFFICIENT,all_requested_aspects_supported,diagnosis,diagnosis,,True,1.0,3,2:supports_no_requested_aspect 5:supports_no_requested_aspect,passed,1,0,S1 S2,274.22,,,"Here are the blood and urine tests used to detect chronic kidney disease (CKD), along with what each test assesses:
+
+* Serum creatinine test: estimates glomerular filtration rate (eGFR) [S2]
+* Urinary albumin-creatinine ratio (ACR) test: detects persistently elevated urinary albumin excretion (albuminuria) [S2]
+* eGFR <60 ml/min/1.73m2 obtained at least 90 days apart: indicates the presence of CKD [S2]
+* Urinary albumin-creatinine ratio (ACR) of >3 mg/mmol (30 mg/g): indicates the presence of CKD [S2]
+
+Note: The evidence does not provide information on the specific blood and urine tests used to detect CKD in the passage [S1].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Kidney disease | page: 1 | source: Digestive_Kidney disease.pdf | source_type: WHO | token_count: 358 | chunk_id: WHO_Digestive_Kidney disease.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Kidney disease | page: 2 | source: Digestive_Kidney disease.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Kidney disease.pdf_page2_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Kidney disease | page: 1 | source: Digestive_Kidney disease.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Kidney disease.pdf_page1_chunk0"
+Q26,"What is the difference between specific and non-specific low back pain, and what role can rehabilitation play in management?",True,generated,SUFFICIENT,all_requested_aspects_supported,classification rehabilitation treatment,classification rehabilitation treatment,,True,1.0,5,,passed,1,0,S1 S2 S3,232.18,,,"Here is the answer to the user's question based on the provided evidence passages:
+
+* Specific low back pain is pain caused by a certain disease or structural problem in the spine, or when the pain radiates from another part of the body [S1].
+* Non-specific low back pain is when it isn’t possible to identify a specific disease or structural reason to explain the pain, and it is the most common type, affecting about 90% of cases [S1].
+* Rehabilitation is essential in the management of low back pain, regardless of its type, to help people return to activities they enjoy and identify strategies to support recovery and improve function [S1].
+* For specific low back pain, specialized care pathways may be needed [S1].
+* For non-specific low back pain, multimodal management combining non-pharmacological and pharmacological treatments is recommended, and rehabilitation is a core treatment [S2].
+* Rehabilitation includes sets of interventions that aim to achieve and maintain independence in daily living and optimal participation in meaningful activities, such as work and community life, and to achieve well-being [S3].
+* Interventions for rehabilitation in low back pain include non-pharmacologic and pharmacologic options, with non-pharmacological interventions having a high priority [S3].
+* Non-pharmacological treatments, including exercise therapy, physical activity, physiotherapy, and education, are recommended for the management of low back pain [S2].
+* Medicines can be used to reduce the symptoms of low back pain, but should ideally be combined with other treatments, and painkillers should not be the first-line treatment [S3].
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 2 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: WHO | token_count: 501 | chunk_id: WHO_Musculoskeletal Diseases_Low back pain.pdf_page2_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 2 | disease: Low back pain | page: 1 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 321 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page1_chunk2
+[S3] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 4 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: WHO | token_count: 389 | chunk_id: WHO_Musculoskeletal Diseases_Low back pain.pdf_page4_chunk0
+[S4] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 2 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page2_chunk0
+[S5] category: Musculoskeletal Diseases | chunk_index: 2 | disease: Low back pain | page: 19 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page19_chunk2"
+Q27,"Which joints are commonly affected by osteoarthritis, and which interventions can help preserve mobility?",True,generated,SUFFICIENT,all_requested_aspects_supported,treatment,treatment,,True,1.0,2,1:supports_no_requested_aspect 3:supports_no_requested_aspect 5:not_relevant,passed,1,0,S1 S2,193.87,,,"• Joints commonly affected by osteoarthritis include the knee, hip, lumbar facet, hand, and temporomandibular joints [S2].
+• Interventions that can help preserve mobility include:
+  • Staying active [S1]
+  • Maintaining a healthy weight [S1]
+  • Non-pharmacological approaches such as exercise and self-management programs [S2]
+  • Symptomatic slow-acting drugs for OA, such as glucosamine, chondroitin, and avocado-soybean unsaponifiables (ASU) [S2]
+  • Intra-articular glucocorticosteroids, hyaluronic acid, and centrally acting agents such as duloxetine [S2]
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Osteoarthritis | page: 4 | source: Musculoskeletal Diseases_Osteoarthritis.pdf | source_type: WHO | token_count: 371 | chunk_id: WHO_Musculoskeletal Diseases_Osteoarthritis.pdf_page4_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 1 | disease: Osteoarthritis | page: 1 | source: Musculoskeletal Diseases_Osteoarthritis.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Osteoarthritis.pdf_page1_chunk1"
+Q28,"What factors are associated with rheumatoid arthritis, and how can treatment and rehabilitation help manage the condition?",True,generated,SUFFICIENT,all_requested_aspects_supported,treatment rehabilitation,treatment rehabilitation,,True,1.0,5,,passed,1,0,S1 S2 S4,179.89,,,"Here is the answer to the question:
+
+* Factors associated with rheumatoid arthritis include:
+	+ Smoking [S1, S2]
+	+ Obesity [S1, S2]
+	+ Exposure to air pollution [S2]
+	+ Genetics [S1]
+	+ Female gender [S1, S2]
+	+ Age [S1, S2]
+* Treatment and rehabilitation can help manage the condition by:
+	+ Reducing inflammation, pain, and swelling with medicines such as NSAIDs, glucocorticoids, DMARDs, and biological agents [S1]
+	+ Improving and maintaining joint mobility and muscle strength [S1]
+	+ Reducing and coping with pain [S1]
+	+ Increasing exercise capacity and ability to perform daily activities [S1]
+	+ Providing assistive technologies, such as orthosis and assistive products for self-care [S1]
+	+ Restoring movement and managing pain with surgical procedures, including joint replacement [S2]
+	+ Maintaining physical function and optimal functioning through rehabilitation [S2]
+	+ Helping people manage their symptoms and work-related tasks through education and counselling [S4]
+	+ Promoting healthy ageing and addressing the diverse needs of older persons through the WHO Rehabilitation 2030 Initiative and the Integrated Care for Older People (ICOPE) approach [S4]
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 3 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 408 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page3_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 2 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 491 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page2_chunk0
+[S3] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 1 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 257 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page1_chunk0
+[S4] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 4 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 389 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page4_chunk0
+[S5] category: Musculoskeletal Diseases | chunk_index: 3 | disease: Rheumatoid arthritis | page: 3 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: PubMed | token_count: 443 | chunk_id: PubMed_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page3_chunk3"
+Q29,How do physical activity and rehabilitation contribute to maintaining musculoskeletal health?,True,generated,PARTIAL,some_requested_aspects_supported,lifestyle rehabilitation,rehabilitation,lifestyle,True,1.0,2,2:not_relevant 3:not_relevant 5:not_relevant,passed,1,0,S1 S2,212.61,,,"Here is the answer based on the supported parts:
+
+- Rehabilitation is often not a political priority in countries and thus continues to be under-resourced [S2].
+- The rehabilitation needs of individuals continues to go unmet, leading to an exacerbation of their condition, lifelong consequences and inequities in health outcomes [S2].
+- Musculoskeletal conditions are the highest contributor to the global need for rehabilitation [S1].
+- They are among the largest contributors to the need for rehabilitation services among children and account for approximately two-thirds of all adults in need of rehabilitation [S1].
+
+Not answered from the available documents: Lifestyle and physical activity. The validated evidence does not cover this part of the question.
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Musculoskeletal health | page: 2 | source: Musculoskeletal Diseases_Musculoskeletal health.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Musculoskeletal Diseases_Musculoskeletal health.pdf_page2_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Musculoskeletal health | page: 4 | source: Musculoskeletal Diseases_Musculoskeletal health.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Musculoskeletal Diseases_Musculoskeletal health.pdf_page4_chunk0"
+Q30,"How is hepatitis A transmitted, and which preventive measures can reduce its spread?",True,generated,SUFFICIENT,all_requested_aspects_supported,transmission prevention diagnosis,transmission prevention diagnosis,,True,0.8,5,,passed,1,3,S1 S2 S3,359.53,,,"Here is the answer to the question:
+
+* Hepatitis A is transmitted through the ingestion of contaminated food and water, or through direct contact with an infected person [S2, S3].
+* Preventive measures to reduce its spread include:
+	+ Improved sanitation
+	+ Food safety
+	+ Safer sex practices (notably for oral-anal sex)
+	+ Immunization with a safe and effective vaccine [S1]
+	+ Adequate supplies of safe drinking water
+	+ Proper disposal of sewage within communities
+	+ Personal hygiene practices such as regular handwashing before meals and after going to the bathroom [S1]
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis A | page: 4 | source: Digestive_Hepatitis A.pdf | source_type: WHO | token_count: 491 | chunk_id: WHO_Digestive_Hepatitis A.pdf_page4_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis A | page: 1 | source: Digestive_Hepatitis A.pdf | source_type: WHO | token_count: 375 | chunk_id: WHO_Digestive_Hepatitis A.pdf_page1_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis A | page: 2 | source: Digestive_Hepatitis A.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis A.pdf_page2_chunk0
+[S4] category: Digestive | chunk_index: 0 | disease: Hepatitis A | page: 1 | source: Digestive_Hepatitis A.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis A.pdf_page1_chunk0
+[S5] category: Digestive | chunk_index: 1 | disease: Hepatitis B | page: 2 | source: Digestive_Hepatitis B.pdf | source_type: WHO | token_count: 186 | chunk_id: WHO_Digestive_Hepatitis B.pdf_page2_chunk1"

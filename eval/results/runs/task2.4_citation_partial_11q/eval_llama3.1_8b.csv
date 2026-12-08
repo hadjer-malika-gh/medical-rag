@@ -1,0 +1,165 @@
+id,question,answerable,status,evidence_status,outcome,requested_aspects,covered_aspects,missing_aspects,hit_at_k,context_precision,n_validated,rejections,citation_check,generation_attempts,n_uncited_statements,cited_ids,seconds,error,human_score_1_5,answer
+Q20,What distinguishes manic or hypomanic episodes from depressive episodes in bipolar disorder?,True,generated,SUFFICIENT,all_requested_aspects_supported,classification,classification,,True,1.0,2,2:supports_no_requested_aspect 4:supports_no_requested_aspect 5:supports_no_requested_aspect,passed,1,0,S1,281.15,,,"Here is the answer based on the validated evidence passages:
+
+* Manic or hypomanic episodes in bipolar disorder are distinguished from depressive episodes by the presence of specific symptoms, known as the ""DIG FAST"" symptoms: distractibility, high-risk behavior, grandiosity, racing thoughts, increase in goal-directed activity, decreased need for sleep, and talkativeness [S1].
+* Mania is characterized by severe impairment in social or occupational functioning, associated with psychotic symptoms, or necessitates psychiatric hospitalization, whereas hypomania does not cause marked disruptions in daily functioning [S1].
+* The duration of mania is at least 7 consecutive days, and hypomania is at least 4 consecutive days, with at least 3 or 4 of the ""DIG FAST"" symptoms present throughout the episode [S1].
+
+Sources:
+[S1] category: Mental Health Disorders | chunk_index: 0 | disease: Bipolar disorder | page: 3 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page3_chunk0
+[S2] category: Mental Health Disorders | chunk_index: 1 | disease: Bipolar disorder | page: 1 | source: Mental Health Disorders_Bipolar disorder.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Mental Health Disorders_Bipolar disorder.pdf_page1_chunk1"
+Q28,"What factors are associated with rheumatoid arthritis, and how can treatment and rehabilitation help manage the condition?",True,generated,SUFFICIENT,all_requested_aspects_supported,treatment rehabilitation,treatment rehabilitation,,True,1.0,5,,passed,1,0,S1 S2 S4,439.5,,,"Here is the answer to the question:
+
+* Factors associated with rheumatoid arthritis include:
+	+ Smoking [S1, S2]
+	+ Obesity [S1, S2]
+	+ Exposure to air pollution [S2]
+	+ Genetics [S1]
+	+ Female gender [S1, S2]
+	+ Age [S1, S2]
+* Treatment and rehabilitation can help manage the condition by:
+	+ Reducing inflammation, pain, and swelling with medicines such as NSAIDs, glucocorticoids, DMARDs, and biological agents [S1]
+	+ Improving and maintaining joint mobility and muscle strength [S1]
+	+ Reducing and coping with pain [S1]
+	+ Increasing exercise capacity and the ability to perform daily activities [S1]
+	+ Providing assistive technologies, such as orthosis and assistive products for self-care [S1]
+	+ Restoring movement and managing pain with surgical procedures, including joint replacement [S2]
+	+ Maintaining physical function through rehabilitation [S2]
+	+ Promoting healthy lifestyle, regular physical activity, and nutritious diet [S4]
+	+ Providing education and counselling to help people manage their symptoms and work-related tasks [S4]
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 3 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 408 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page3_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 2 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 491 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page2_chunk0
+[S3] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 1 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 257 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page1_chunk0
+[S4] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Rheumatoid arthritis | page: 4 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: WHO | token_count: 389 | chunk_id: WHO_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page4_chunk0
+[S5] category: Musculoskeletal Diseases | chunk_index: 3 | disease: Rheumatoid arthritis | page: 3 | source: Musculoskeletal Diseases_Rheumatoid arthritis.pdf | source_type: PubMed | token_count: 443 | chunk_id: PubMed_Musculoskeletal Diseases_Rheumatoid arthritis.pdf_page3_chunk3"
+Q04,"What does HbA1c measure, and why is it useful for monitoring people with type 1 diabetes?",True,refused,INSUFFICIENT,no_relevant_passage,diagnosis monitoring,,diagnosis monitoring,True,,0,1:not_relevant 2:not_relevant 3:not_relevant 4:not_relevant 5:not_relevant,not_applicable,0,0,,23.71,,,I cannot answer this question from the available validated evidence. Please consult a qualified healthcare professional for guidance.
+Q09,"What are the major causes or risk factors for COPD, and which interventions can improve symptoms and quality of life?",True,generated,SUFFICIENT,all_requested_aspects_supported,causes risk_factors treatment,causes risk_factors treatment,,True,1.0,3,2:not_relevant 5:not_relevant,passed,1,0,S1 S2,274.8,,,"Here are the major causes or risk factors for COPD and interventions that can improve symptoms and quality of life:
+
+* Major causes or risk factors for COPD:
+	+ Smoking [S1]
+	+ Air pollution [S1]
+	+ Tobacco exposure from active smoking or passive exposure to second-hand smoke [S1]
+* Interventions that can improve symptoms and quality of life:
+	+ Avoiding smoking and exposure to air pollution [S1]
+	+ Getting vaccines to prevent infections (flu, pneumonia, COVID-19) [S2]
+	+ Quitting smoking or vaping [S2]
+	+ Staying physically active [S2]
+	+ Protecting yourself from lung infections [S2]
+	+ Using inhalers correctly, possibly with a spacer device [S2]
+	+ Pulmonary rehabilitation [S1]
+	+ Medicines and oxygen therapy [S1]
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Chronic obstructive pulmonary disease (COPD) | page: 2 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: WHO | token_count: 431 | chunk_id: WHO_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 0 | disease: Chronic obstructive pulmonary disease (COPD) | page: 4 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: WHO | token_count: 414 | chunk_id: WHO_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page4_chunk0
+[S3] category: Respiratory | chunk_index: 2 | disease: Chronic obstructive pulmonary disease (COPD) | page: 1 | source: Respiratory_Chronic obstructive pulmonary disease (COPD).pdf | source_type: PubMed | token_count: 223 | chunk_id: PubMed_Respiratory_Chronic obstructive pulmonary disease (COPD).pdf_page1_chunk2"
+Q13,"What are the main routes of hepatitis C transmission, and how can antiviral treatment affect long-term outcomes?",True,generated,SUFFICIENT,all_requested_aspects_supported,transmission treatment prognosis,transmission treatment prognosis,,True,1.0,5,,passed,1,0,S1 S2 S4,567.49,,,"Here are the main routes of hepatitis C transmission and the effect of antiviral treatment on long-term outcomes:
+
+* Main routes of transmission:
+	+ Reuse or inadequate sterilization of medical equipment, especially syringes and needles in healthcare settings [S1]
+	+ Transfusion of unscreened blood and blood products [S1]
+	+ Injecting drug use through sharing of injection equipment [S1]
+	+ Mother-to-child transmission [S1]
+	+ Sexual practices that lead to exposure to blood [S1, S2]
+* Effect of antiviral treatment on long-term outcomes:
+	+ Direct-acting antiviral medicines (DAAs) can cure more than 95% of persons with hepatitis C infection [S2]
+	+ SVR (sustained viral response) at 24 weeks after treatment is associated with a 99% chance of being HCV RNA negative during long-term follow-up [S4]
+	+ SVR at 12 weeks has a 100% positive predictive value for SVR at 24 weeks [S4]
+	+ Treatment can reduce all-cause mortality and liver-associated complications [S4]
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 2 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 442 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page2_chunk0
+[S2] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 1 | source: Digestive_Hepatitis C.pdf | source_type: WHO | token_count: 381 | chunk_id: WHO_Digestive_Hepatitis C.pdf_page1_chunk0
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 1 | source: Digestive_Hepatitis C.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis C.pdf_page1_chunk0
+[S4] category: Digestive | chunk_index: 1 | disease: Hepatitis C | page: 3 | source: Digestive_Hepatitis C.pdf | source_type: PubMed | token_count: 417 | chunk_id: PubMed_Digestive_Hepatitis C.pdf_page3_chunk1
+[S5] category: Digestive | chunk_index: 0 | disease: Hepatitis C | page: 3 | source: Digestive_Hepatitis C.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Digestive_Hepatitis C.pdf_page3_chunk0"
+Q15,"How are epileptic seizures classified, and how can epilepsy affect a person's daily activities?",True,generated,PARTIAL,some_requested_aspects_supported,classification daily_life,daily_life,classification,True,1.0,1,2:not_relevant 3:not_relevant 4:not_relevant 5:not_relevant,passed,1,0,S1,160.93,,,"Here is the answer to the supported part of the question:
+
+* Epilepsy can impact a person's daily activities due to the stigma surrounding the disease, which can affect the quality of life for people with the disease and their families [S1].
+* People with epilepsy tend to have more physical problems, such as fractures and bruising from injuries related to seizures, as well as higher rates of psychological conditions, including anxiety and depression [S1].
+
+Not answered from the available documents: Classification. The validated evidence does not cover this part of the question.
+
+Sources:
+[S1] category: Neurological Diseases | chunk_index: 0 | disease: Epilepsy | page: 2 | source: Neurological Diseases_Epilepsy.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Neurological Diseases_Epilepsy.pdf_page2_chunk0"
+Q26,"What is the difference between specific and non-specific low back pain, and what role can rehabilitation play in management?",True,generated,SUFFICIENT,all_requested_aspects_supported,classification rehabilitation treatment,classification rehabilitation treatment,,True,1.0,5,,passed,1,0,S1 S2 S3,558.36,,,"Here is the answer to the question:
+
+* Specific low back pain is caused by a certain disease or structural problem in the spine, or when the pain radiates from another part of the body [S1].
+* Non-specific low back pain is when it isn’t possible to identify a specific disease or structural reason to explain the pain, and it is the most common type, affecting about 90% of cases [S1].
+* Rehabilitation is essential in the management of low back pain, regardless of its type or stage, to help people return to activities they enjoy and identify strategies to support recovery and improve function [S1].
+* Multidisciplinary rehabilitation, including exercise therapy, physical activity, physiotherapy, and education, is recommended for people with non-specific chronic low back pain [S2].
+* Non-pharmacological treatments, including exercise therapy, physical activity, physiotherapy, and education, are recommended as the first-line treatment for low back pain, and should be combined with other treatments, such as medicines, if necessary [S3].
+* Rehabilitation includes sets of interventions that aim to achieve and maintain independence in daily living and optimal participation in meaningful activities, such as work and community life, and to achieve well-being [S3].
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 2 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: WHO | token_count: 501 | chunk_id: WHO_Musculoskeletal Diseases_Low back pain.pdf_page2_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 2 | disease: Low back pain | page: 1 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 321 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page1_chunk2
+[S3] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 4 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: WHO | token_count: 389 | chunk_id: WHO_Musculoskeletal Diseases_Low back pain.pdf_page4_chunk0
+[S4] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Low back pain | page: 2 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page2_chunk0
+[S5] category: Musculoskeletal Diseases | chunk_index: 2 | disease: Low back pain | page: 19 | source: Musculoskeletal Diseases_Low back pain.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Musculoskeletal Diseases_Low back pain.pdf_page19_chunk2"
+Q29,How do physical activity and rehabilitation contribute to maintaining musculoskeletal health?,True,generated,PARTIAL,some_requested_aspects_supported,lifestyle rehabilitation,rehabilitation,lifestyle,True,1.0,2,2:not_relevant 3:not_relevant 5:not_relevant,passed,1,0,S1 S2,259.18,,,"Here is the answer to the supported parts of the question:
+
+- Rehabilitation is often not a political priority in countries and thus continues to be under-resourced [S2].
+- The rehabilitation needs of individuals continues to go unmet, leading to an exacerbation of their condition, lifelong consequences and inequities in health outcomes [S2].
+- Musculoskeletal conditions are the highest contributor to the global need for rehabilitation [S1].
+- They are among the largest contributors to the need for rehabilitation services among children and account for approximately two-thirds of all adults in need of rehabilitation [S1].
+
+Not answered from the available documents: Lifestyle and physical activity. The validated evidence does not cover this part of the question.
+
+Sources:
+[S1] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Musculoskeletal health | page: 2 | source: Musculoskeletal Diseases_Musculoskeletal health.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Musculoskeletal Diseases_Musculoskeletal health.pdf_page2_chunk0
+[S2] category: Musculoskeletal Diseases | chunk_index: 0 | disease: Musculoskeletal health | page: 4 | source: Musculoskeletal Diseases_Musculoskeletal health.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Musculoskeletal Diseases_Musculoskeletal health.pdf_page4_chunk0"
+Q03,"How is hypertension diagnosed, and which lifestyle changes and medical treatments can help control it?",True,generated,SUFFICIENT,all_requested_aspects_supported,diagnosis lifestyle treatment,diagnosis lifestyle treatment,,True,1.0,4,1:not_relevant,passed,1,0,S1 S3 S4,461.44,,,"Here is the answer to the question:
+
+* Hypertension is diagnosed if, when it is measured on two different days, the systolic blood pressure readings on both days is ≥140 mmHg and/or the diastolic blood pressure readings on both days is ≥90 mmHg [S1].
+* Lifestyle changes that can help control hypertension include:
+  - Eating a healthier diet [S1]
+  - Quitting tobacco [S1]
+  - Being more active [S1]
+  - Reducing and managing stress regularly [S3]
+  - Checking blood pressure [S3]
+  - Treating high blood pressure [S3]
+  - Managing other medical conditions [S3]
+  - Reducing exposure to polluted air [S3]
+* Medical treatments that can help control hypertension include:
+  - Prescribing lifestyle interventions, including the DASH diet, dietary sodium restriction, weight loss, regular exercise, and moderation of alcohol intake [S4]
+  - Prescribing an ACE inhibitor, an ARB, a long-acting dihydropyridine calcium channel blocker, or a thiazide diuretic as initial treatment [S4]
+  - Treating adults with hypertension to a goal of less than 140/90 mm Hg to reduce all-cause and cardiovascular mortality [S4]
+
+Sources:
+[S1] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 2 | source: Cardiovascular_Hypertension.pdf | source_type: WHO | token_count: 407 | chunk_id: WHO_Cardiovascular_Hypertension.pdf_page2_chunk0
+[S2] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 1 | source: Cardiovascular_Hypertension.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Cardiovascular_Hypertension.pdf_page1_chunk0
+[S3] category: Cardiovascular | chunk_index: 0 | disease: Hypertension | page: 4 | source: Cardiovascular_Hypertension.pdf | source_type: WHO | token_count: 376 | chunk_id: WHO_Cardiovascular_Hypertension.pdf_page4_chunk0
+[S4] category: Cardiovascular | chunk_index: 1 | disease: Hypertension | page: 6 | source: Cardiovascular_Hypertension.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Cardiovascular_Hypertension.pdf_page6_chunk1"
+Q08,"What are the main components of asthma management, including medicines and patient self-management?",True,generated,SUFFICIENT,all_requested_aspects_supported,treatment,treatment,,True,1.0,4,5:not_relevant,passed,1,0,S2 S3 S4,369.52,,,"Here are the main components of asthma management, including medicines and patient self-management:
+
+* Medicines:
+	+ Inhaled medication can control asthma symptoms [S4].
+	+ Reducing tobacco smoke exposure is important for both primary prevention of asthma and disease management [S3].
+* Patient self-management:
+	+ Knowing how to increase treatment when symptoms are worsening to avoid a serious attack is important [S3].
+	+ Having an asthma action plan to help people with asthma take greater control of their treatment is recommended [S3].
+	+ Avoiding asthma triggers can help reduce asthma symptoms [S4].
+	+ People with asthma should speak to a health professional to manage their symptoms [S4].
+	+ Patients should be supported in managing the psychosocial impact of diagnosis, including depression, anxiety, and relationship changes [S2].
+
+Sources:
+[S1] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 2 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Asthma.pdf_page2_chunk0
+[S2] category: Respiratory | chunk_index: 1 | disease: Asthma | page: 18 | source: Respiratory_Asthma.pdf | source_type: PubMed | token_count: 512 | chunk_id: PubMed_Respiratory_Asthma.pdf_page18_chunk1
+[S3] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 4 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 440 | chunk_id: WHO_Respiratory_Asthma.pdf_page4_chunk0
+[S4] category: Respiratory | chunk_index: 0 | disease: Asthma | page: 1 | source: Respiratory_Asthma.pdf | source_type: WHO | token_count: 355 | chunk_id: WHO_Respiratory_Asthma.pdf_page1_chunk0"
+Q14,"What is the relationship between hepatitis D and hepatitis B, and why is hepatitis B vaccination relevant to preventing hepatitis D?",True,generated,SUFFICIENT,all_requested_aspects_supported,prevention,prevention,,True,1.0,4,3:not_relevant,passed,1,0,S1 S2 S3 S4,297.29,,,"Here is the answer based on the provided evidence:
+
+* Hepatitis D virus (HDV) requires hepatitis B virus (HBV) for its replication [S1, S4].
+* Chronic HDV infection occurs only in people living with HBV [S1].
+* Hepatitis B vaccination can prevent HDV infection [S1, S2, S4].
+* Vaccination against HBV can prevent HDV co-infection [S4].
+* Hepatitis B immunization does not provide protection against HDV for those already infected with HBV [S3].
+
+Sources:
+[S1] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 1 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 372 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page1_chunk0
+[S2] category: Digestive | chunk_index: 1 | disease: Hepatitis D | page: 3 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 106 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page3_chunk1
+[S3] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 4 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 413 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page4_chunk0
+[S4] category: Digestive | chunk_index: 0 | disease: Hepatitis D | page: 2 | source: Digestive_Hepatitis D.pdf | source_type: WHO | token_count: 512 | chunk_id: WHO_Digestive_Hepatitis D.pdf_page2_chunk0"

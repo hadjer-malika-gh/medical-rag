@@ -215,7 +215,8 @@ def write_summary(path: Path, rows: list[dict], model: str, judge: str, n_skippe
 async def main_async(args: argparse.Namespace) -> None:
     from ragas.metrics.collections import ContextPrecisionWithoutReference, Faithfulness
 
-    eval_path = RESULTS_DIR / f"eval_{_slug(args.model)}.jsonl"
+    run_dir = RESULTS_DIR / "runs" / args.run_name if args.run_name else RESULTS_DIR
+    eval_path = run_dir / f"eval_{_slug(args.model)}.jsonl"
     records = read_jsonl(eval_path)
     if not records:
         raise SystemExit(f"No answers found: run run_evaluation.py first ({eval_path}).")
@@ -278,7 +279,7 @@ def main() -> None:
         choices=["faithfulness", "context_precision"],
         default=["faithfulness", "context_precision"],
     )
-    parser.add_argument("--output-suffix", default="", help="added to output file names")
+    parser.add_argument("--run-name", default=None, help="folder under eval/results/runs/ to score")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--limit", type=int, default=0, help="score only the first N answers")
     parser.add_argument("--timeout", type=float, default=1800.0, help="seconds per judge call")
