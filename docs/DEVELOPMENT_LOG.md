@@ -442,3 +442,55 @@ is insufficient with llama3.1:8b:
 - fix table extraction and chunking for Q05 in the offline pipeline, which
   needs the team;
 - RAGAS faithfulness scoring.
+
+## Task 3: Next.js interface connected through FastAPI
+
+**Goal:** replace the mock data in the Next.js chat interface (v0 export,
+`project.zip`) with real answers from `answer_question()`, without changing
+the pipeline.
+
+**Backend (`api/`):**
+- `POST /api/chat` returns the answer without the plain-text Sources block,
+  the status, evidence status, refusal reason, cited IDs, only the cited
+  sources with their real metadata and passage text, aspects and timings.
+- `GET /api/health` checks the database path and Ollama `/api/tags`; it
+  loads no model.
+- Startup guard (`api/safety.py`): the server stops unless
+  `STETHOSCOPE_CHROMA_PATH` resolves to `data/chroma_db_work`. It does not
+  fall back to `data/chroma_db/` and compares paths only.
+- Other behaviour:
+  - one question at a time (HTTP 429 when busy);
+  - pipeline errors return HTTP 503 with no technical detail;
+  - unexpected exceptions return a generic HTTP 500;
+  - CORS is limited to `STETHOSCOPE_FRONTEND_ORIGIN`.
+
+**Frontend (`frontend/`):** the archive is committed unchanged first, then
+adapted:
+- **Removed:** mock answers, the 1.2 s fake delay, sample conversations,
+  invented reference metadata (authors, years, match %, sections,
+  highlights), demo badges and Vercel Analytics.
+- **Citations:** `[S#]` and grouped `[S1, S3]` citations open the cited
+  passage.
+- **States shown:** PARTIAL (with the missing aspects), insufficient
+  evidence, safety refusal, system error, request error, and an unreachable
+  or not-ready backend.
+- **Loading:** an elapsed timer with a long-answer notice.
+- **Input:** duplicate submissions are blocked.
+- **Language:** the selector is disabled and labelled "English only".
+- **Build:** `ignoreBuildErrors` is removed, so type errors now fail the
+  build.
+- **Suggested questions:** taken from the 30-question set.
+
+**Verification:**
+- **Tests:** 221 tests pass (199 existing + 22 in `tests/test_api.py`); all
+  are stubbed.
+- **Frontend:** `tsc --noEmit` passes and `next build` passes.
+- **UI check:** the UI was checked in the browser against the real API with
+  a stub pipeline, covering success, PARTIAL, safety refusal, insufficient
+  evidence, system error, the long-running indicator, backend unreachable,
+  and light and dark mode.
+- **Database:** the checksums of `data/chroma_db/` match before and after.
+
+**Not done:** no real question was answered through the new interface,
+because models are not run on this laptop. This end-to-end check is still
+needed on a machine that can run the models.

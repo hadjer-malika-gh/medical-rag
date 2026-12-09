@@ -24,6 +24,15 @@ PDFs -> text extraction (01)               question
                                                  inline [S#] citations, checked against evidence
                                                  INSUFFICIENT -> canned refusal, no LLM call
                                              -> answer + sources table      app.py (Gradio)
+                                                                            or api/ (FastAPI) -> frontend/ (Next.js)
+```
+
+The web interface has two parts. `api/` is a FastAPI server that calls
+`answer_question()` from `src/pipeline.py`. `frontend/` is a Next.js chat
+interface that talks to it over HTTP:
+
+```
+Browser (Next.js, port 3000) --POST /api/chat--> FastAPI (port 8000) --> answer_question()
 ```
 
 `src/pipeline.py` chains the stages. A failing model or database is
@@ -68,8 +77,9 @@ $env:STETHOSCOPE_CHROMA_PATH = "data\chroma_db_work"
 ```
 
 Set the variable in every terminal before starting the app or an
-evaluation script. Without it the code uses `data/chroma_db/` and logs a
-warning when it opens it.
+evaluation script. Without it, the Gradio app and the scripts use
+`data/chroma_db/` and log a warning when they open it. The FastAPI server
+refuses to start instead (see below).
 
 ## Run the app
 
@@ -81,6 +91,104 @@ Open http://127.0.0.1:7860. The app shows the answer, the evidence status
 (covered/missing aspects), a table of cited sources (document, source type,
 page, disease, category) and the top-5 retrieved passages with their
 distance and MedCPT scores.
+
+## Run the web interface (FastAPI + Next.js)
+
+### Backend (FastAPI)
+
+The Python dependencies (`fastapi`, `uvicorn`) are already in
+`requirements.txt`. From the project root, in PowerShell:
+
+```powershell
+$env:STETHOSCOPE_CHROMA_PATH = "data\chroma_db_work"
+```
+
+```powershell
+venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Interactive API documentation (Swagger UI) is at http://127.0.0.1:8000/docs.
+
+**Database safety.** The server refuses to start unless
+`STETHOSCOPE_CHROMA_PATH` is set and resolves to `data/chroma_db_work`,
+which must contain `chroma.sqlite3`. It never falls back to the original
+`data/chroma_db/`: if the variable is missing, points to the original or
+points anywhere else, startup stops with an error message. The check
+compares paths only and does not open a database (`api/safety.py`). The
+pipeline module is imported only after the check has passed.
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/chat` | Body `{"question": "..."}` (1-2000 characters). Runs `answer_question()` and returns the answer without the plain-text Sources block, `status` (`generated` / `refused` / `error`), `evidence_status`, `refusal_reason`, the cited IDs in order, **only the cited sources** (document, source type, page, disease, category, chunk ID, passage text), covered/missing aspects and timings. An empty question gets HTTP 422. A second question while one is running gets HTTP 429. A pipeline failure gets HTTP 503 with `status: "error"` and the failed stage; the technical detail is written to the server log only. |
+| `GET /api/health` | Checks the database configuration (paths only) and whether Ollama answers at `OLLAMA_HOST`. It loads no model. |
+
+The models load on the first question, so the first answer is slower. On a
+CPU an answer takes several minutes.
+
+### Frontend (Next.js)
+
+Requirements: Node.js 20+ and pnpm (`npm install -g pnpm`).
+
+```powershell
+cd frontend
+```
+
+```powershell
+pnpm install
+```
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+```powershell
+pnpm dev
+```
+
+Open http://localhost:3000. For a production build, run `pnpm build` and
+then `pnpm start`. The interface:
+
+- shows the evidence status;
+- shows notices for PARTIAL evidence, insufficient evidence, safety
+  refusals, system errors and an unreachable backend;
+- shows a timer while an answer is computed;
+- links clickable `[S#]` citations to the cited passage in the References
+  panel.
+
+Conversations are kept in browser memory only and are lost on reload.
+Answers are in English only.
+
+### Environment variables
+
+| Variable | Where | Default | Meaning |
+|---|---|---|---|
+| `STETHOSCOPE_CHROMA_PATH` | backend | none (required by the API) | Must be `data/chroma_db_work` |
+| `STETHOSCOPE_FRONTEND_ORIGIN` | backend | `http://localhost:3000` | Allowed CORS origin(s), comma-separated; `*` is ignored |
+| `OLLAMA_HOST` | backend | `http://localhost:11434` | Ollama server |
+| `STETHOSCOPE_LLM_PROVIDER`, `STETHOSCOPE_OLLAMA_MODEL`, `STETHOSCOPE_LLM_MODEL` | backend | `ollama`, `llama3.1:8b` | Generation provider and model (see `src/generation/config.py`) |
+| `NEXT_PUBLIC_API_BASE_URL` | frontend `.env.local` | `http://localhost:8000` | Backend URL. Every `NEXT_PUBLIC_` value is visible in the browser, so never put a secret in it. |
+
+API keys for the optional hosted providers (`GROQ_API_KEY`, `OPENAI_API_KEY`)
+are read by the backend only and never reach the frontend. `.env` files are
+ignored by Git.
+
+### Troubleshooting
+
+- **The server stops with `STETHOSCOPE_CHROMA_PATH is not set` or `points to
+  the protected original database`.** Set the variable as shown above in
+  the same terminal, and create the working copy first.
+- **"Backend not reachable" in the interface.** Check that uvicorn is
+  running on port 8000 and that `NEXT_PUBLIC_API_BASE_URL` matches it. Restart
+  `pnpm dev` after changing `.env.local`.
+- **CORS error in the browser console.** Open the interface from the origin
+  set in `STETHOSCOPE_FRONTEND_ORIGIN` (default `http://localhost:3000`, not
+  `127.0.0.1:3000`), or add that origin to the variable.
+- **"Backend not ready: Ollama is not reachable".** Start Ollama, or check
+  `OLLAMA_HOST`.
+- **"STETHOSCOPE is already answering another question".** One question is
+  processed at a time; wait for the current answer.
+- **No answer after 15 minutes.** The browser stops waiting. The server log
+  shows whether the question is still running.
 
 ## Evaluation
 
@@ -227,13 +335,28 @@ Per-question details are in the run folder's `summary_<model>.md` and
 ## Tests
 
 ```powershell
-venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality tests.test_precheck tests.test_medqa_tools
+venv\Scripts\python.exe -m unittest tests.test_pipeline tests.test_validation tests.test_generation tests.test_retrieval_errors tests.test_retrieval_chroma_integration tests.test_ragas_evaluation tests.test_database_path tests.test_topics tests.test_evaluation_logging tests.test_answer_quality tests.test_precheck tests.test_medqa_tools tests.test_api
+```
+
+`tests/test_api.py` uses a stub pipeline and temporary directories. It loads
+no model, calls no Ollama server and opens no database.
+
+Frontend checks (run in `frontend/`):
+
+```powershell
+pnpm exec tsc --noEmit
+```
+
+```powershell
+pnpm build
 ```
 
 ## Project layout
 
 ```
 app.py                      Gradio interface
+api/                        FastAPI server for the web interface (database guard, schemas, serialization)
+frontend/                   Next.js chat interface (calls api/)
 src/pipeline.py             end-to-end orchestration
 src/retrieval/              BGE-M3 query embedding, ChromaDB access, typed errors
 src/validation/             distance filter, MedCPT relevance, aspect coverage
