@@ -10,7 +10,7 @@ export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_API
 // A CPU answer takes several minutes (first question also loads the models),
 // so the browser waits up to 15 minutes before giving up.
 const CHAT_TIMEOUT_MS = 15 * 60 * 1000
-const HEALTH_TIMEOUT_MS = 5000
+const HEALTH_TIMEOUT_MS = 15000
 
 /** A request that produced no pipeline result (network, timeout, busy, invalid input). */
 export class ApiError extends Error {
@@ -27,9 +27,10 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
     return await fetch(url, { ...init, signal: controller.signal })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
+      const waited =
+        timeoutMs >= 60000 ? `${Math.round(timeoutMs / 60000)} minutes` : `${Math.round(timeoutMs / 1000)} seconds`
       throw new ApiError(
-        `No response from the backend after ${Math.round(timeoutMs / 60000)} minutes. ` +
-          'The question may still be processing on the server; check the backend console.',
+        `No response from the backend after ${waited}. It may still be busy; check the backend console.`,
       )
     }
     throw new ApiError(

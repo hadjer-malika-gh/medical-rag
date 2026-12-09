@@ -16,7 +16,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
-from api.main import BUSY_MESSAGE, INTERNAL_ERROR_MESSAGE, create_app
+from api.main import BUSY_MESSAGE, INTERNAL_ERROR_MESSAGE, MissingDependencyError, check_pipeline_dependencies, create_app
 from api.safety import (
     ENV_VAR,
     PROJECT_ROOT,
@@ -379,6 +379,22 @@ class DatabaseGuardTests(unittest.TestCase):
                 with self.assertRaises(DatabaseConfigurationError):
                     with TestClient(app):
                         pass
+
+    def test_app_refuses_to_start_without_pipeline_packages(self):
+        """A missing model package (e.g. wrong Python interpreter) stops startup with its name."""
+        with mock.patch("api.main.importlib.util.find_spec", side_effect=lambda name: None if name == "FlagEmbedding" else object()):
+            with self.assertRaisesRegex(MissingDependencyError, "FlagEmbedding"):
+                check_pipeline_dependencies()
+
+        def missing():
+            """Dependency check stub that fails."""
+            raise MissingDependencyError("Missing Python package(s) FlagEmbedding")
+
+        app = create_app(database_guard=fake_guard, ollama_probe=ollama_up, dependency_check=missing)
+        with self.assertLogs("stethoscope.api", level="ERROR"):
+            with self.assertRaises(MissingDependencyError):
+                with TestClient(app):
+                    pass
 
     def test_app_refuses_to_start_on_the_original_database(self):
         """The real startup guard stops the app when the variable names the original."""

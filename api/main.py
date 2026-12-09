@@ -24,6 +24,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+import importlib.util
+import sys
+
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -54,7 +57,12 @@ if not logging.getLogger().handlers:
 
 FRONTEND_ORIGIN_ENV = "STETHOSCOPE_FRONTEND_ORIGIN"
 DEFAULT_FRONTEND_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
-DEFAULT_OLLAMA_HOST = "http://localhost:11434"
+# 127.0.0.1 like the Ollama client; "localhost" can first try IPv6 on Windows
+# and make the health check slow.
+DEFAULT_OLLAMA_HOST = "http://127.0.0.1:11434"
+# Packages the real pipeline imports lazily (model stages); checked at startup
+# without importing them, so a wrong interpreter fails early and clearly.
+PIPELINE_PACKAGES = ("FlagEmbedding", "torch", "transformers", "chromadb", "ollama")
 BUSY_MESSAGE = (
     "STETHOSCOPE is already answering another question. "
     "Please wait until it finishes and try again."
@@ -88,6 +96,21 @@ def probe_ollama(host: str) -> tuple[bool, str | None]:
     return True, None
 
 
+class MissingDependencyError(RuntimeError):
+    """The Python interpreter running the API lacks a package the pipeline needs."""
+
+
+def check_pipeline_dependencies() -> None:
+    """Raise if a pipeline package is not installed (looked up only, never imported)."""
+    missing = [name for name in PIPELINE_PACKAGES if importlib.util.find_spec(name) is None]
+    if missing:
+        raise MissingDependencyError(
+            f"Missing Python package(s) {', '.join(missing)} in {sys.executable}. "
+            "Start the API with the project's virtual environment: "
+            r"venv\Scripts\python.exe -m uvicorn api.main:app --port 8000"
+        )
+
+
 def _default_answer_fn() -> Callable[[str], Any]:
     """Import the real pipeline (only after the database guard has run)."""
     from src.pipeline import answer_question
@@ -99,6 +122,7 @@ def create_app(
     answer_fn: Callable[[str], Any] | None = None,
     database_guard: Callable[[], Path] = require_working_database,
     ollama_probe: Callable[[str], tuple[bool, str | None]] = probe_ollama,
+    dependency_check: Callable[[], None] = check_pipeline_dependencies,
 ) -> FastAPI:
     """Build the API. Tests inject a stub ``answer_fn``, guard and Ollama probe.
 
@@ -114,6 +138,12 @@ def create_app(
             logger.error("Refusing to start: %s", error)
             raise
         logger.info("Using ChromaDB working copy %s", app.state.database_path)
+        if answer_fn is None:
+            try:
+                dependency_check()
+            except MissingDependencyError as error:
+                logger.error("Refusing to start: %s", error)
+                raise
         app.state.answer_fn = answer_fn or _default_answer_fn()
         yield
 

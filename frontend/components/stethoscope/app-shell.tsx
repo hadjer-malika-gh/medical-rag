@@ -160,7 +160,8 @@ export function AppShell() {
         response,
         createdAt: timeNow(),
       }
-      if (response.status !== 'error') setBackend({ kind: 'ok' })
+      // Any structured answer, even a pipeline error, means the backend is reachable.
+      setBackend({ kind: 'ok' })
     } catch (error) {
       assistantMessage = {
         id: uid(),

@@ -177,6 +177,11 @@ ignored by Git.
 - **The server stops with `STETHOSCOPE_CHROMA_PATH is not set` or `points to
   the protected original database`.** Set the variable as shown above in
   the same terminal, and create the working copy first.
+- **The server stops with `Missing Python package(s) FlagEmbedding …`, or
+  every answer is a system error at the embedding stage.** uvicorn was started
+  with another Python (for example `python -m uvicorn`), not the project's
+  `venv`. Start it with `venv\Scripts\python.exe -m uvicorn …` as shown
+  above.
 - **"Backend not reachable" in the interface.** Check that uvicorn is
   running on port 8000 and that `NEXT_PUBLIC_API_BASE_URL` matches it. Restart
   `pnpm dev` after changing `.env.local`.
