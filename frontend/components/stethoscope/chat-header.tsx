@@ -12,7 +12,7 @@ import {
   Plus,
   Sun,
 } from 'lucide-react'
-import { FAQ_ITEMS, LANGUAGES } from '@/lib/mock-data'
+import { FAQ_ITEMS, LANGUAGES } from '@/lib/content'
 import { cn } from '@/lib/utils'
 
 interface ChatHeaderProps {
@@ -113,13 +113,15 @@ export function ChatHeader({
             aria-hidden="true"
           />
           <label htmlFor="language-select" className="sr-only">
-            Response language
+            Response language (English only)
           </label>
           <select
             id="language-select"
             value={language}
             onChange={(e) => onLanguageChange(e.target.value)}
-            className="h-9 appearance-none rounded-lg border border-border bg-background pr-8 pl-9 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            disabled
+            title="Answers are in English only"
+            className="h-9 appearance-none rounded-lg border border-border bg-background pr-8 pl-9 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-80"
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>

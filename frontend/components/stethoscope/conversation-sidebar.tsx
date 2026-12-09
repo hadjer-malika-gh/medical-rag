@@ -1,7 +1,7 @@
 'use client'
 
-import { MessageSquare, Plus, Search, Settings, X } from 'lucide-react'
-import type { Conversation } from '@/lib/mock-data'
+import { MessageSquare, Plus, Search, X } from 'lucide-react'
+import type { Conversation } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { BrandLogo } from './brand-logo'
 
@@ -84,7 +84,7 @@ export function ConversationSidebar({
       <nav aria-label="Previous conversations" className="flex-1 overflow-y-auto px-2 pb-4">
         {filtered.length === 0 && (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-            No conversations match &ldquo;{search}&rdquo;.
+            {query ? <>No conversations match &ldquo;{search}&rdquo;.</> : 'No conversations yet.'}
           </p>
         )}
         {GROUP_ORDER.map((group) => {
@@ -132,21 +132,8 @@ export function ConversationSidebar({
         })}
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-sidebar-border p-4">
-        <div className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-          DR
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium">Demo Researcher</span>
-          <span className="text-xs text-muted-foreground">Prototype workspace</span>
-        </div>
-        <button
-          type="button"
-          aria-label="Settings"
-          className="rounded-md p-1.5 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-        >
-          <Settings className="size-4" />
-        </button>
+      <div className="border-t border-sidebar-border p-4 text-xs leading-relaxed text-muted-foreground">
+        History is kept in this browser tab only and is lost when the page is reloaded.
       </div>
     </aside>
   )
