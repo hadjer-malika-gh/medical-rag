@@ -163,7 +163,7 @@ Answers are in English only.
 | Variable | Where | Default | Meaning |
 |---|---|---|---|
 | `STETHOSCOPE_CHROMA_PATH` | backend | none (required by the API) | Must be `data/chroma_db_work` |
-| `STETHOSCOPE_FRONTEND_ORIGIN` | backend | `http://localhost:3000` | Allowed CORS origin(s), comma-separated; `*` is ignored |
+| `STETHOSCOPE_FRONTEND_ORIGIN` | backend | `http://localhost:3000,http://127.0.0.1:3000` | Allowed CORS origin(s), comma-separated; `*` is ignored |
 | `OLLAMA_HOST` | backend | `http://localhost:11434` | Ollama server |
 | `STETHOSCOPE_LLM_PROVIDER`, `STETHOSCOPE_OLLAMA_MODEL`, `STETHOSCOPE_LLM_MODEL` | backend | `ollama`, `llama3.1:8b` | Generation provider and model (see `src/generation/config.py`) |
 | `NEXT_PUBLIC_API_BASE_URL` | frontend `.env.local` | `http://localhost:8000` | Backend URL. Every `NEXT_PUBLIC_` value is visible in the browser, so never put a secret in it. |
@@ -180,9 +180,14 @@ ignored by Git.
 - **"Backend not reachable" in the interface.** Check that uvicorn is
   running on port 8000 and that `NEXT_PUBLIC_API_BASE_URL` matches it. Restart
   `pnpm dev` after changing `.env.local`.
-- **CORS error in the browser console.** Open the interface from the origin
-  set in `STETHOSCOPE_FRONTEND_ORIGIN` (default `http://localhost:3000`, not
-  `127.0.0.1:3000`), or add that origin to the variable.
+- **CORS error in the browser console.** Open the interface from an origin
+  allowed by `STETHOSCOPE_FRONTEND_ORIGIN` (default `http://localhost:3000`
+  and `http://127.0.0.1:3000`), or add that origin to the variable.
+- **`WebSocket connection to 'ws://…/_next/hmr' failed` in the console.**
+  Next.js blocks hot reload from hosts it does not know. `localhost` and
+  `127.0.0.1` are allowed (`allowedDevOrigins` in `frontend/next.config.mjs`).
+  Restart `pnpm dev` after changing it. This only affects hot reload, not
+  answers.
 - **"Backend not ready: Ollama is not reachable".** Start Ollama, or check
   `OLLAMA_HOST`.
 - **"STETHOSCOPE is already answering another question".** One question is

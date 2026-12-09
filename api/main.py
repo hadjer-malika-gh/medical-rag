@@ -53,7 +53,7 @@ if not logging.getLogger().handlers:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 FRONTEND_ORIGIN_ENV = "STETHOSCOPE_FRONTEND_ORIGIN"
-DEFAULT_FRONTEND_ORIGIN = "http://localhost:3000"
+DEFAULT_FRONTEND_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
 DEFAULT_OLLAMA_HOST = "http://localhost:11434"
 BUSY_MESSAGE = (
     "STETHOSCOPE is already answering another question. "
@@ -64,9 +64,9 @@ INTERNAL_ERROR_MESSAGE = "An unexpected server error occurred. Please try again 
 
 def frontend_origins() -> list[str]:
     """Allowed CORS origins from STETHOSCOPE_FRONTEND_ORIGIN (comma-separated); never "*"."""
-    raw = os.environ.get(FRONTEND_ORIGIN_ENV, DEFAULT_FRONTEND_ORIGIN)
+    raw = os.environ.get(FRONTEND_ORIGIN_ENV, DEFAULT_FRONTEND_ORIGINS)
     origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
-    return [origin for origin in origins if origin != "*"] or [DEFAULT_FRONTEND_ORIGIN]
+    return [origin for origin in origins if origin != "*"] or DEFAULT_FRONTEND_ORIGINS.split(",")
 
 
 def ollama_host() -> str:

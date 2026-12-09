@@ -288,6 +288,16 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(allowed.headers.get("access-control-allow-origin"), "http://localhost:3000")
         self.assertIsNone(denied.headers.get("access-control-allow-origin"))
 
+    def test_default_cors_allows_localhost_and_127_0_0_1(self):
+        """Without configuration, both local addresses of the dev server are allowed."""
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("STETHOSCOPE_FRONTEND_ORIGIN", None)
+            with client_for(lambda q: None) as client:
+                for origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+                    with self.subTest(origin=origin):
+                        response = client.options("/api/chat", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+                        self.assertEqual(response.headers.get("access-control-allow-origin"), origin)
+
     def test_openapi_docs_are_available(self):
         """Swagger UI and the OpenAPI schema are served."""
         with client_for(lambda q: None) as client:
