@@ -251,7 +251,16 @@ ignored by Git.
   Restart `pnpm dev` after changing it. This only affects hot reload, not
   answers.
 - **"Backend not ready: Ollama is not reachable".** Start Ollama, or check
-  `OLLAMA_HOST`.
+  `OLLAMA_HOST`. This check runs only when the provider is `ollama`; with a
+  hosted provider Ollama is not needed.
+- **Every answer is a system error at the generation stage (Ollama).** Usually
+  the model is not downloaded. Run `ollama pull llama3.1:8b` (or the model set
+  in `STETHOSCOPE_OLLAMA_MODEL`), then ask again.
+- **Every answer is a system error at the generation stage (hosted
+  provider).** The provider's API key is probably not set; the error in the
+  API response says `Set the GROQ_API_KEY environment variable …` (or
+  `OPENAI_API_KEY`, `OPENROUTER_API_KEY`). Set the key in the same terminal
+  before starting uvicorn.
 - **"STETHOSCOPE is already answering another question".** One question is
   processed at a time; wait for the current answer.
 - **No answer after 15 minutes.** The browser stops waiting. The server log
