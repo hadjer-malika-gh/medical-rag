@@ -120,10 +120,67 @@ pipeline module is imported only after the check has passed.
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/chat` | Body `{"question": "..."}` (1-2000 characters). Runs `answer_question()` and returns the answer without the plain-text Sources block, `status` (`generated` / `refused` / `error`), `evidence_status`, `refusal_reason`, the cited IDs in order, **only the cited sources** (document, source type, page, disease, category, chunk ID, passage text), covered/missing aspects and timings. An empty question gets HTTP 422. A second question while one is running gets HTTP 429. A pipeline failure gets HTTP 503 with `status: "error"` and the failed stage; the technical detail is written to the server log only. |
-| `GET /api/health` | Checks the database configuration (paths only) and whether Ollama answers at `OLLAMA_HOST`. It loads no model. |
+| `GET /api/health` | Checks the database configuration (paths only) and, when the provider is Ollama, whether Ollama answers at `OLLAMA_HOST`. It loads no model. |
 
 The models load on the first question, so the first answer is slower. On a
 CPU an answer takes several minutes.
+
+### Backend without Ollama (hosted model)
+
+On a laptop without Ollama, answer generation can use a hosted model
+instead. Only the generation step changes. Retrieval (BGE-M3) and evidence
+validation (MedCPT) still run locally on the CPU, so the laptop still needs:
+
+- the project's `venv` with the packages from `requirements.txt`;
+- the working database `data\chroma_db_work`;
+- the BGE-M3 and MedCPT models (a few GB, downloaded automatically on the
+  first question);
+- an internet connection for the hosted model.
+
+Choose a provider and set its API key **in the same PowerShell window**,
+before starting uvicorn. Example with OpenAI:
+
+```powershell
+$env:STETHOSCOPE_CHROMA_PATH = "data\chroma_db_work"
+```
+
+```powershell
+$env:STETHOSCOPE_LLM_PROVIDER = "openai"
+```
+
+```powershell
+$env:OPENAI_API_KEY = "paste-your-key-here"
+```
+
+```powershell
+venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+| `STETHOSCOPE_LLM_PROVIDER` | API key variable | Default model |
+|---|---|---|
+| `openai` | `OPENAI_API_KEY` | `gpt-4o-mini` |
+| `groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile` |
+| `openrouter` | `OPENROUTER_API_KEY` | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+
+To use another model of the same provider, also set
+`$env:STETHOSCOPE_LLM_MODEL = "<model name>"`. The frontend steps below do
+not change.
+
+What changes:
+
+- `GET /api/health` does not check Ollama; it reports the hosted provider as
+  "not checked", so the interface shows no Ollama warning.
+- Answers are faster, because generation no longer runs on the CPU. The
+  first question still loads BGE-M3 and MedCPT.
+- The answers come from the hosted model, not Llama 3.1 8B. The prompt,
+  temperature (0.1), output limit (400 tokens), citation checks and refusals
+  are the same.
+- The provider's limits apply (for example, the OpenRouter free tier allows
+  50 requests per day; Groq has daily token limits).
+
+Type the key only in the terminal as shown. Never write it in a project
+file or in the frontend's `.env.local`: the backend reads it from the
+environment, and it never reaches the browser.
 
 ### Frontend (Next.js)
 
@@ -168,8 +225,8 @@ Answers are in English only.
 | `STETHOSCOPE_LLM_PROVIDER`, `STETHOSCOPE_OLLAMA_MODEL`, `STETHOSCOPE_LLM_MODEL` | backend | `ollama`, `llama3.1:8b` | Generation provider and model (see `src/generation/config.py`) |
 | `NEXT_PUBLIC_API_BASE_URL` | frontend `.env.local` | `http://localhost:8000` | Backend URL. Every `NEXT_PUBLIC_` value is visible in the browser, so never put a secret in it. |
 
-API keys for the optional hosted providers (`GROQ_API_KEY`, `OPENAI_API_KEY`)
-are read by the backend only and never reach the frontend. `.env` files are
+API keys for the optional hosted providers (`OPENAI_API_KEY`, `GROQ_API_KEY`,
+`OPENROUTER_API_KEY`) are read by the backend only and never reach the frontend. `.env` files are
 ignored by Git.
 
 ### Troubleshooting
