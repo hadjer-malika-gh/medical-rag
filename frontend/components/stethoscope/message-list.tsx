@@ -293,13 +293,13 @@ function ThinkingIndicator({ since }: { since: number | null }) {
             <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
             <span className="size-1.5 animate-bounce rounded-full bg-primary" />
           </span>
-          Retrieving, validating and answering from the documents&hellip;
+          Searching the WHO and PubMed documents and preparing a referenced answer&hellip;
           <span className="font-mono text-xs">{elapsed}</span>
         </div>
         {seconds >= 20 && (
           <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-            This can take several minutes: the models run locally on the backend computer, and the first question
-            also loads them. Please keep this tab open.
+            Each answer is checked against the source documents, so it can take a few minutes. Please keep this
+            page open.
           </p>
         )}
       </div>

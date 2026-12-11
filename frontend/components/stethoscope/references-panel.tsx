@@ -82,16 +82,8 @@ function PassagePreview({ reference }: { reference: Reference }) {
           ) : (
             <p className="text-sm text-muted-foreground">The passage text is not available.</p>
           )}
-          {reference.chunk_id && (
-            <div className="mt-5 border-t border-border pt-3 font-mono text-[11px] break-all text-muted-foreground">
-              {reference.chunk_id}
-            </div>
-          )}
         </div>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        This is the exact passage given to the model for citation [{reference.evidence_id}].
-      </p>
     </section>
   )
 }

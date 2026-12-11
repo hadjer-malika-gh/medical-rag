@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, API_BASE_URL, askQuestion, getHealth } from '@/lib/api'
+import { renumberCitations } from '@/lib/citations'
 import type { Conversation, Message, Reference } from '@/lib/types'
 import { ChatComposer } from './chat-composer'
 import { ChatHeader } from './chat-header'
@@ -152,7 +153,7 @@ export function AppShell() {
     const targetId = convoId
     let assistantMessage: Message
     try {
-      const response = await askQuestion(question)
+      const response = renumberCitations(await askQuestion(question))
       assistantMessage = {
         id: uid(),
         role: 'assistant',
