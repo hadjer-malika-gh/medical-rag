@@ -210,7 +210,7 @@ class DistanceFilterTests(unittest.TestCase):
     def test_distance_above_threshold_is_rejected_before_scoring(self):
         """A passage above the distance threshold is rejected."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 5.0})
-        result = validate(GENERAL_QUESTION, [passage("far", GENERAL_TEXT, distance=0.61)], scorer)
+        result = validate(GENERAL_QUESTION, [passage("far", GENERAL_TEXT, distance=0.41)], scorer)
         self.assertEqual(result.evidence_status, "INSUFFICIENT")
         self.assertEqual(result.outcome, validator.NO_PASSAGE_WITHIN_DISTANCE)
         self.assertEqual(result.rejected_passages[0]["reason"], validator.DISTANCE_ABOVE_THRESHOLD)
@@ -219,7 +219,7 @@ class DistanceFilterTests(unittest.TestCase):
     def test_distance_at_or_below_threshold_is_kept(self):
         """Passages at or below the distance threshold are kept."""
         passages = [
-            passage("at", GENERAL_TEXT, distance=0.6),
+            passage("at", GENERAL_TEXT, distance=0.4),
             passage("below", GENERAL_TEXT + " More.", distance=0.12),
         ]
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 2.0, GENERAL_TEXT + " More.": 1.0})
@@ -231,7 +231,7 @@ class DistanceFilterTests(unittest.TestCase):
         """The distance threshold can be changed with max_distance."""
         scorer = make_scorer(GENERAL_QUESTION, {GENERAL_TEXT: 2.0})
         result = validate(
-            GENERAL_QUESTION, [passage("p", GENERAL_TEXT, distance=0.5)], scorer, max_distance=0.4
+            GENERAL_QUESTION, [passage("p", GENERAL_TEXT, distance=0.3)], scorer, max_distance=0.2
         )
         self.assertEqual(result.outcome, validator.NO_PASSAGE_WITHIN_DISTANCE)
 

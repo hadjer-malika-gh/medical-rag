@@ -3,10 +3,10 @@
 # Stage A: ChromaDB distance filter.
 # The collection uses cosine distance (distance = 1 - cosine similarity; lower
 # means closer). A passage is rejected when its distance is greater than this
-# value. 0.6 corresponds to cosine similarity 0.4. Note: the project brief
-# states the safety rule as "refuse if similarity < 0.6", which would be a
-# distance threshold of 0.4; 0.6 is the value chosen by the project owner.
-MAX_CHROMA_DISTANCE = 0.6
+# value. 0.4 corresponds to cosine similarity 0.6, the project brief's safety
+# rule "refuse if similarity < 0.6". (Runs up to kaggle_run_1 used 0.6, i.e.
+# similarity 0.4.)
+MAX_CHROMA_DISTANCE = 0.4
 
 # Stage B: MedCPT Cross-Encoder relevance scoring.
 MEDCPT_MODEL_NAME = "ncbi/MedCPT-Cross-Encoder"
