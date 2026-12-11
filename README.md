@@ -318,19 +318,7 @@ human review. After review, add an `answerable` column (true/false) and load
 the file with `eval/question_set.py`'s `load_reviewed_questions`. TODO: the
 MedQA file is not in the repository and the reviewed set does not exist yet.
 
-### Threshold calibration (30 repository questions, top-5)
 
-| Threshold | Recall (relevant pairs kept) | False-positive rate | Precision |
-|---|---|---|---|
-| 3.8 (best Youden J) | 0.48 | 0.00 | 1.00 |
-| **2.0 (used)** | **0.54** | **0.10** | **0.99** |
-
-The 2.0 threshold was chosen earlier for safety. It rejected an
-out-of-scope dosage question that scored 1.4 against a pneumonia passage.
-On this set almost all retrieved passages come from the right disease, so
-there are very few negatives (about 10 pairs; a 0.10 rate is one pair).
-That is too few to move the threshold. Only one passage per question has to
-pass, so a pair recall of 0.54 still lets most questions be answered.
 
 ### Results (llama3.1:8b, top-5, threshold 2.0)
 
