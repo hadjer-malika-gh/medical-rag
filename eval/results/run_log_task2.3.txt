@@ -1,0 +1,50 @@
+Database: C:\Users\samsung\Desktop\Generative AI\medical-rag\data\chroma_db_work (working copy)
+Fetching 30 files:   0%|          | 0/30 [00:00<?, ?it/s]Fetching 30 files: 100%|██████████| 30/30 [00:00<00:00, 423.36it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 6554.20it/s]
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 319.08it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  3.43it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  3.42it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 7362.67it/s]
+Q04: refused   INSUFFICIENT kept=0 citation=not_applicable 44.76s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 592.67it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  3.30it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  3.29it/s]
+Q09: generated SUFFICIENT   kept=3 citation=passed 245.96s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.06it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.62it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.61it/s]
+Q13: generated SUFFICIENT   kept=5 citation=passed 465.44s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.66it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.60it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.81s/it]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.82s/it]
+Q15: generated PARTIAL      kept=1 citation=passed 138.48s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.82it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.81it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.99it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.98it/s]
+Q26: generated SUFFICIENT   kept=5 citation=passed 456.83s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.93it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.84it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.43it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.43it/s]
+Q29: generated PARTIAL      kept=2 citation=passed 270.53s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.22it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.13it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.69it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.69it/s]
+Q03: generated SUFFICIENT   kept=4 citation=passed 527.09s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.72it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.67it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.26s/it]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.26s/it]
+Q08: generated SUFFICIENT   kept=4 citation=passed 420.99s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.06it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.01it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:02<00:00,  2.03s/it]Inference Embeddings: 100%|██████████| 1/1 [00:02<00:00,  2.03s/it]
+Q14: generated SUFFICIENT   kept=4 citation=passed 299.71s
+Wrote C:\Users\samsung\Desktop\Generative AI\medical-rag\eval\results\runs\task2.3_aspect_fix_9q
+{
+  "questions": 9,
+  "answerable": 9,
+  "out_of_scope": 0,
+  "retrieval_hit_at_k": 1.0,
+  "context_precision": 1.0,
+  "answer_rate": 0.8888888888888888,
+  "partial_rate": 0.2222222222222222,
+  "false_refusal_rate": 0.1111111111111111,
+  "correct_refusal_rate": null,
+  "overall_refusal_rate": 0.1111111111111111,
+  "error_rate": 0.0,
+  "mean_cited_sources": 3.5,
+  "mean_seconds": 318.86555555555555,
+  "citation_failures": 0
+}
+exit=0

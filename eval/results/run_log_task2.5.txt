@@ -1,0 +1,115 @@
+Database: C:\Users\samsung\Desktop\Generative AI\medical-rag\data\chroma_db_work (working copy)
+Fetching 30 files:   0%|          | 0/30 [00:00<?, ?it/s]Fetching 30 files: 100%|██████████| 30/30 [00:00<00:00, 454.36it/s]
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 14503.54it/s]
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 110.80it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.33it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.32it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 9253.87it/s]
+Q01: generated SUFFICIENT   kept=2 citation=passed 278.13s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.56it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.52it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.94it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.94it/s]
+Q02: generated SUFFICIENT   kept=4 citation=passed 373.8s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.41it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.34it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.94it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.93it/s]
+Q03: generated SUFFICIENT   kept=4 citation=passed 213.9s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.84it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.74it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.30it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.30it/s]
+Q04: refused   INSUFFICIENT kept=0 citation=not_applicable 26.31s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 11.55it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.21it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.20it/s]
+Q05: generated SUFFICIENT   kept=3 citation=passed 372.62s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.87it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.80it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.31it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.30it/s]
+Q06: generated SUFFICIENT   kept=2 citation=passed 199.25s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.37it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.27it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.07s/it]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.08s/it]
+Q07: generated SUFFICIENT   kept=5 citation=passed 521.66s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.33it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.28it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:02<00:00,  2.30s/it]Inference Embeddings: 100%|██████████| 1/1 [00:02<00:00,  2.31s/it]
+Q08: generated SUFFICIENT   kept=4 citation=passed 159.69s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.85it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  4.79it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.13it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.13it/s]
+Q09: generated SUFFICIENT   kept=3 citation=passed 279.69s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.02it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.70it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.68it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.67it/s]
+Q10: generated SUFFICIENT   kept=5 citation=passed 476.26s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.06it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.90it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.93it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.93it/s]
+Q11: generated SUFFICIENT   kept=3 citation=passed 233.71s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.46it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.14it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.26it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.25it/s]
+Q12: generated SUFFICIENT   kept=5 citation=passed 406.1s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.82it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.61it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.23s/it]Inference Embeddings: 100%|██████████| 1/1 [00:01<00:00,  1.24s/it]
+Q13: generated SUFFICIENT   kept=5 citation=passed 182.03s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 11.97it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.92it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.92it/s]
+Q14: generated SUFFICIENT   kept=4 citation=passed 107.17s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.18it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.14it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.74it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.74it/s]
+Q15: generated PARTIAL      kept=1 citation=passed 161.66s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  5.83it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  5.58it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.27it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.27it/s]
+Q16: refused   INSUFFICIENT kept=0 citation=not_applicable 12.81s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.55it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  7.50it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.05it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.04it/s]
+Q17: generated SUFFICIENT   kept=5 citation=passed 343.57s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.88it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.82it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.88it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.87it/s]
+Q18: generated SUFFICIENT   kept=5 citation=passed 413.26s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.71it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.62it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.60it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.60it/s]
+Q19: generated SUFFICIENT   kept=4 citation=passed 369.76s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.22it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.03it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.12it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.12it/s]
+Q20: generated SUFFICIENT   kept=2 citation=passed 245.5s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 11.15it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.03it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.03it/s]
+Q21: generated SUFFICIENT   kept=2 citation=passed 249.2s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  5.53it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  5.50it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.87it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.87it/s]
+Q22: generated SUFFICIENT   kept=4 citation=passed 244.52s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.29it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  6.26it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]
+Q23: generated SUFFICIENT   kept=2 citation=passed 208.96s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 22.37it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.25it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.25it/s]
+Q24: generated SUFFICIENT   kept=1 citation=passed 121.75s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 13.50it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]
+Q25: generated SUFFICIENT   kept=3 citation=passed 274.22s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.53it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.48it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.92it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.92it/s]
+Q26: generated SUFFICIENT   kept=5 citation=passed 232.18s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.24it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  8.18it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.99it/s]
+Q27: generated SUFFICIENT   kept=2 citation=passed 193.87s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 37.68it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.83it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.83it/s]
+Q28: generated SUFFICIENT   kept=5 citation=passed 179.89s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.50it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00,  9.44it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.15it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  2.14it/s]
+Q29: generated PARTIAL      kept=2 citation=passed 212.61s
+pre tokenize:   0%|          | 0/1 [00:00<?, ?it/s]pre tokenize: 100%|██████████| 1/1 [00:00<00:00, 20.23it/s]
+Inference Embeddings:   0%|          | 0/1 [00:00<?, ?it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.94it/s]Inference Embeddings: 100%|██████████| 1/1 [00:00<00:00,  1.93it/s]
+Q30: generated SUFFICIENT   kept=5 citation=passed 359.53s
+Wrote C:\Users\samsung\Desktop\Generative AI\medical-rag\eval\results\runs\task2.5_full30_20261206
+{
+  "questions": 30,
+  "answerable": 30,
+  "out_of_scope": 0,
+  "retrieval_hit_at_k": 1.0,
+  "context_precision": 0.975,
+  "answer_rate": 0.9333333333333333,
+  "partial_rate": 0.06666666666666667,
+  "false_refusal_rate": 0.06666666666666667,
+  "correct_refusal_rate": null,
+  "overall_refusal_rate": 0.06666666666666667,
+  "error_rate": 0.0,
+  "mean_cited_sources": 2.392857142857143,
+  "mean_seconds": 255.12033333333332,
+  "retried_answers": 0,
+  "answers_with_uncited_statements": 4,
+  "citation_failures": 0
+}
+exit=0
