@@ -205,9 +205,9 @@ pnpm dev
 Open http://localhost:3000. For a production build, run `pnpm build` and
 then `pnpm start`. The interface:
 
-- shows the evidence status;
-- shows notices for PARTIAL evidence, insufficient evidence, safety
-  refusals, system errors and an unreachable backend;
+- shows notices for PARTIAL evidence, safety refusals, system errors and
+  an unreachable backend (an insufficient-evidence refusal shows only the
+  refusal text);
 - shows a timer while an answer is computed;
 - links clickable `[S#]` citations to the cited passage in the References
   panel.
@@ -381,14 +381,67 @@ the schema instead of answering. llama3.1:8b as a local judge took about 10
 minutes per call (around 7 calls per answer), and it would also be grading
 its own answers.
 
-TODO: not run yet
+The completed RAGAS evaluation of the 30 repository questions is the model
+comparison below (notebook 06, run on Kaggle).
 
-### Model comparison
+### Model comparison: Llama 3.1 8B vs Qwen 3.8 27B
 
-The earlier llama3.1:8b vs llama3.2:3b comparison used a different question
-set and has to be re-run on the 30 repository questions. On that earlier
-run, the 3b model was about twice as fast but often wrote answers without
-citations, which the citation check blocks. To evaluate another generator:
+`notebooks/06_model_comparison_ragas.ipynb` compares the generation model on
+the 30 repository questions. **Only the generation model changes**: both
+models answer from the same validated passages, with the same prompt,
+temperature (0.1), 400-token limit, citation checks and refusal rules.
+
+| Setting | Value |
+|---|---|
+| Baseline | `llama3.1:8b` (Ollama), run `kaggle_run_1` (2026-12-08, current code), loaded, not re-run |
+| Alternative | `qwen/qwen3.8-27b` (Groq API), given the baseline's validated passages for each question |
+| Judge | `gemma3:12b` (Ollama on a Kaggle T4 GPU), a third model family, one judge for every score |
+| Faithfulness | RAGAS `Faithfulness`: question, answer without citation markers, validated passages |
+| Context precision | RAGAS `ContextPrecisionWithReference`: question, top-5 retrieved passages, `expected_information` as reference. It does not use the answer, so it is computed **once** and shared by both models |
+
+**Results**
+
+| | Llama 3.1 8B | Qwen 3.8 27B |
+|---|---|---|
+| Faithfulness (29 questions answered by both) | **0.991** | **0.974** |
+| Context precision (shared retrieval) | 0.932 | 0.932 |
+| Generated / refused / failed | 29 / 1 / 0 | 29 / 1 / 0 |
+
+Per question, Qwen scores lower on 4, higher on 1 and the same on 24. The
+difference (-0.017) is below 0.05, so **the two models are similarly
+faithful to the evidence; neither is clearly better**. Both refused the same
+question (Q04, insufficient evidence). Retrieval is strong (23 of 30
+questions at context precision 1.0). The weakest questions are Q08 (0.42),
+Q04 (0.64), Q15 and Q16 (0.70).
+
+How to read these numbers:
+
+- **Ceiling effect.** The judge rated most answers fully faithful (24 of 29
+  pairs at 1.0 for both models), so faithfulness separates the models
+  little.
+- **Judge dependence.** An earlier, partial run with another judge
+  (`openai/gpt-oss-120b`, first 11 questions) put Qwen ahead (1.000 vs
+  0.941), while `gemma3:12b` puts Llama ahead on the same questions (0.976
+  vs 0.955). The direction of the small difference depends on the judge.
+- **Faithfulness is not correctness.** On Q05 (diabetes diagnostic
+  thresholds), Llama wrote "Diabetes: < 126 mg/dL" (the criterion is
+  >= 126 mg/dL) and scored 0.8, while Qwen gave the standard criteria
+  (fasting glucose >= 126 mg/dL, HbA1c >= 6.5 %) and scored 0.5.
+- 30 questions is a small set.
+
+Files: `eval/results/runs/kaggle_run_1/` (baseline) and
+`eval/results/runs/model_comparison_llama_vs_qwen/` (Qwen answers, score
+files, `comparison_table.csv`, `faithfulness_per_question.csv`,
+`faithfulness_comparison.png`, `conclusion.txt`, `comparison_config.json`).
+To run it again: open the notebook on Kaggle with a GPU, attach
+`kaggle_run_1` as a Dataset and add the Kaggle secret `GITHUB_SECRET`.
+Earlier results attached as a Dataset are reused, so a run resumes where it
+stopped.
+
+**Earlier test with llama3.2:3b.** It used a different, older 40-question
+set. The 3b model was about twice as fast but often wrote answers without
+citations, which the citation check blocks. To evaluate another generator
+locally:
 
 ```powershell
 venv\Scripts\python.exe eval\run_evaluation.py --model llama3.2:3b
@@ -429,7 +482,7 @@ src/retrieval/              BGE-M3 query embedding, ChromaDB access, typed error
 src/validation/             distance filter, MedCPT relevance, aspect coverage
 src/generation/             prompt, Ollama call, citation checks
 eval/                       question set, calibration and evaluation scripts
-notebooks/                  offline indexing pipeline (01-04)
+notebooks/                  offline indexing pipeline (01-04), retrieval evaluation (05), model comparison (06)
 scripts/inspect_retrieval.py  manual retrieval inspection
 tests/                      unit and integration tests
 ```
@@ -460,6 +513,5 @@ tests/                      unit and integration tests
 
 ## Team members
 
-- TODO: name - role
-- TODO: name - role
-- TODO: name - role
+- Gherbi Malika Hadjer - online part
+- Dali Chaima - offline part

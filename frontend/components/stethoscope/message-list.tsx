@@ -105,11 +105,8 @@ function StatusNotice({ message }: { message: Message }) {
         </Notice>
       )
     }
-    return (
-      <Notice tone="warning" icon={AlertTriangle} title="Insufficient evidence">
-        The indexed WHO and PubMed documents do not contain enough relevant evidence to answer this question.
-      </Notice>
-    )
+    // Insufficient evidence: no notice; the refusal text in the answer says it.
+    return null
   }
   if (response.evidence_status === 'PARTIAL') {
     const missing = response.aspect_validation?.missing ?? []
@@ -200,11 +197,6 @@ function AssistantMessage({
         <div className="mb-1.5 flex flex-wrap items-center gap-2 text-sm">
           <span className="font-semibold">STETHOSCOPE</span>
           <span className="text-xs text-muted-foreground">{message.createdAt}</span>
-          {response?.evidence_status && response.status !== 'error' && (
-            <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
-              Evidence: {response.evidence_status}
-            </span>
-          )}
         </div>
 
         <StatusNotice message={message} />
