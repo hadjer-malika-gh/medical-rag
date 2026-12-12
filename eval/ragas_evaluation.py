@@ -66,8 +66,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 RUNS_DIR = PROJECT_ROOT / "eval" / "results" / "runs"
 # provider -> (base URL, API-key environment variable)
 JUDGE_PROVIDERS = {
-    "openai": (None, "OPENAI_API_KEY"),
-    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+    "openai": (None, "AQ.Ab8RN6ISZvti0N6D04pUHkSUa1uS3bkIp_5EGnV9_zZN1NkiOA"),
+    "groq": ("https://api.groq.com/openai/v1", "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"),
     "ollama": ("http://localhost:11434/v1", None),
 }
 DEFAULT_JUDGE_MODELS = {
