@@ -38,3 +38,6 @@ data/chroma_db_work/
 
 # Editor settings
 .vscode/
+
+# Reports are kept locally, not on GitHub
+report/
