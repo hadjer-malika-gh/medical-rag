@@ -13,13 +13,11 @@ MEDCPT_MODEL_NAME = "ncbi/MedCPT-Cross-Encoder"
 MEDCPT_MAX_LENGTH = 512
 MEDCPT_BATCH_SIZE = 8
 
-# Calibrated on eval/questions.jsonl (32 in-corpus + 8 out-of-scope questions,
-# 360 question/aspect-passage pairs, top-5 retrieval) with
-# eval/calibrate_threshold.py; see eval/results/calibration.json.
-# MedCPT returns raw logits. Relevant pairs averaged 6.8 and non-relevant
-# pairs -11.6. Youden's J is best at about -3.1 (TPR 0.95, FPR 0.11), but that
-# lets an out-of-scope dosage question (score 1.4) through. 2.0 is the
-# safety-first choice: precision 0.986, TPR 0.80, FPR 0.03, and it rejects every
-# out-of-scope pair. Re-run the calibration script whenever the corpus or the
-# eval set changes.
-MEDCPT_RELEVANCE_THRESHOLD: float | None = 2.0
+# Calibrated on data/processed/30_questions.json (top-5 retrieval, pairs within
+# MAX_CHROMA_DISTANCE 0.4: 246 question/aspect-passage pairs, 236 relevant and
+# 10 non-relevant); see eval/results/calibration_30q_distance0.4.json.
+# MedCPT returns raw logits. Youden's J (TPR - FPR) is best at 3.826:
+# TPR 0.496, FPR 0.00, precision 1.000. (The previous value 2.0 gave TPR 0.555,
+# FPR 0.10, precision 0.992.) Runs up to kaggle_run_2 used 2.0. Re-run the
+# calibration whenever the corpus or the question set changes.
+MEDCPT_RELEVANCE_THRESHOLD: float | None = 3.826
