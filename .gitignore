@@ -41,3 +41,5 @@ data/chroma_db_work/
 
 # Reports are kept locally, not on GitHub
 report/
+
+.claude/
