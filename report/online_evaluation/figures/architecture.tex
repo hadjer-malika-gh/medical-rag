@@ -1,0 +1,35 @@
+% Shared STETHOSCOPE pipeline (offline baseline) and the two generation alternatives.
+\begin{tikzpicture}[
+  font=\small,
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=4pt},
+  shared/.style={box, fill=gray!10, text width=3.0cm},
+  base/.style={box, fill=blue!8, draw=blue!60!black, text width=4.2cm},
+  alt/.style={box, fill=orange!12, draw=orange!70!black, text width=4.2cm},
+  judge/.style={box, fill=green!8, draw=green!45!black, text width=9.6cm},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black}
+]
+% Shared retrieval and validation (offline baseline)
+\node[shared] (q) {Medical question\\(30-question set)};
+\node[shared, right=of q] (r) {Retrieval\\BGE-M3, ChromaDB\\top-5 passages};
+\node[shared, right=of r] (v) {Evidence validation\\distance $\le 0.6$\\MedCPT $\ge 2.0$, aspects};
+\node[shared, below=7mm of v] (e) {Validated passages\\{[S1]} \ldots\ {[Sn]}};
+
+\node[draw, dashed, rounded corners, inner sep=6pt, fit=(q)(r)(v)(e),
+      label={[font=\footnotesize\itshape]above:Shared pipeline: offline baseline (colleague's part)}] (sharedbox) {};
+
+% Two generators
+\node[base, below=14mm of e, xshift=-2.6cm] (llama) {\textbf{Baseline generator}\\Llama 3.1 8B (Ollama)\\answers loaded, not re-run};
+\node[alt, below=14mm of e, xshift=2.6cm] (qwen) {\textbf{Alternative generator}\\Qwen3.8-27B (Groq API)\\same prompt and settings};
+
+% Judge
+\node[judge, anchor=north, yshift=-9mm] (j) at (e |- llama.south) {\textbf{RAGAS judge:} Gemma 3 12B (Ollama, Kaggle T4 GPU, temperature 0)\\Faithfulness per model \quad$\bullet$\quad Context precision once (shared)};
+
+\draw[arr] (q) -- (r);
+\draw[arr] (r) -- (v);
+\draw[arr] (v) -- (e);
+\draw[arr] (e.south) -- ++(0,-5mm) -| (llama.north);
+\draw[arr] (e.south) -- ++(0,-5mm) -| (qwen.north);
+\draw[arr] (llama.south) -- (llama.south |- j.north);
+\draw[arr] (qwen.south) -- (qwen.south |- j.north);
+\end{tikzpicture}

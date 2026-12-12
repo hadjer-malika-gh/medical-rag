@@ -1,0 +1,30 @@
+% Per-question faithfulness difference (Qwen3.8-27B minus Llama 3.1 8B), 26 paired questions.
+% Values from the notebook's per-question table (baseline kaggle_run_3, judge: Gemma 3 12B).
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth, height=6.2cm,
+  ybar, bar width=6pt,
+  ymin=-0.25, ymax=0.25,
+  ylabel={$F_{\mathrm{Qwen}} - F_{\mathrm{Llama}}$},
+  ylabel style={font=\small},
+  symbolic x coords={Q01,Q02,Q03,Q05,Q06,Q07,Q09,Q10,Q11,Q12,Q13,Q14,Q15,Q17,Q18,Q19,Q20,Q22,Q23,Q24,Q25,Q26,Q27,Q28,Q29,Q30},
+  xtick=data,
+  x tick label style={rotate=90, font=\scriptsize},
+  y tick label style={font=\scriptsize, /pgf/number format/fixed},
+  enlarge x limits=0.03,
+  axis x line*=bottom, axis y line*=left,
+  ymajorgrids, grid style={gray!25},
+]
+\addplot[fill=orange!60, draw=orange!70!black] coordinates {
+  (Q01,0) (Q02,0) (Q03,0) (Q05,-0.195) (Q06,0) (Q07,0) (Q09,0) (Q10,0.062) (Q11,0.133) (Q12,0) (Q13,0) (Q14,0) (Q15,0) (Q17,0) (Q18,-0.111) (Q19,0) (Q20,-0.059) (Q22,0) (Q23,0.038) (Q24,0) (Q25,0.143) (Q26,0) (Q27,0) (Q28,0) (Q29,0.182) (Q30,0)
+};
+\node[font=\tiny, below] at (axis cs:Q05,-0.195) {$-0.20$};
+\node[font=\tiny, above] at (axis cs:Q10,0.062) {$+0.06$};
+\node[font=\tiny, above] at (axis cs:Q11,0.133) {$+0.13$};
+\node[font=\tiny, below] at (axis cs:Q18,-0.111) {$-0.11$};
+\node[font=\tiny, below] at (axis cs:Q20,-0.059) {$-0.06$};
+\node[font=\tiny, above] at (axis cs:Q23,0.038) {$+0.04$};
+\node[font=\tiny, above] at (axis cs:Q25,0.143) {$+0.14$};
+\node[font=\tiny, above] at (axis cs:Q29,0.182) {$+0.18$};
+\end{axis}
+\end{tikzpicture}

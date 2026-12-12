@@ -16,8 +16,8 @@ PDFs -> text extraction (01)               question
      -> chunking, 512 tokens (02)            -> BGE-M3 embedding            src/retrieval/embedding
      -> BGE-M3 embeddings (03)               -> ChromaDB top-5 (cosine)     src/retrieval
      -> ChromaDB "medical_documents" (04)    -> evidence validation         src/validation
-                                                 A. distance <= 0.6
-                                                 B. MedCPT cross-encoder relevance >= 2.0
+                                                 A. distance <= 0.4 (cosine similarity >= 0.6)
+                                                 B. MedCPT cross-encoder relevance >= 3.826
                                                  C/D. requested aspects (symptoms, treatment...)
                                                       covered -> SUFFICIENT / PARTIAL / INSUFFICIENT
                                              -> Ollama llama3.1:8b, temp 0.1  src/generation
@@ -320,29 +320,38 @@ MedQA file is not in the repository and the reviewed set does not exist yet.
 
 
 
-### Results (llama3.1:8b, top-5, threshold 2.0)
+### Results (llama3.1:8b, top-5, MedCPT threshold 3.826)
 
-Run `task2.5_full30_20261206` (started 2026-12-06, temperature 0.1, max
-distance 0.6), all 30 questions. Copied from
-`eval/results/runs/task2.5_full30_20261206/summary_llama3.1_8b.md`:
+Run `kaggle_run_3` (started 2026-12-12 on a Kaggle T4 GPU, temperature 0.1,
+max distance 0.4, i.e. cosine similarity >= 0.6, the project brief's safety
+rule; MedCPT threshold 3.826), all 30 questions. Copied from
+`eval/results/runs/kaggle_run_3/summary_llama3.1_8b.md`:
 
 | Metric | Value |
 |---|---|
 | Questions (all answerable) | 30 |
 | Retrieval hit@5 | 1.00 |
-| Context precision | 0.97 |
+| Context precision | 0.96 |
 | Answer rate | 0.93 |
-| Partial rate | 0.07 |
+| Partial rate | 0.10 (Q13, Q15, Q29) |
 | False refusal rate | 0.07 (Q04, Q16) |
 | Correct refusal rate | n/a (no out-of-scope questions) |
 | Error rate | 0.00 |
-| Mean cited sources per answer | 2.39 |
-| Mean seconds per question | 255.12 |
+| Mean cited sources per answer | 2.50 |
+| Mean seconds per question | 18.60 (GPU; 12.02 without Q01, which includes model loading) |
 | Retried answers | 0 |
-| Answers with uncited statements | 4 |
+| Answers with uncited statements | 5 |
 | Citation failures | 0 |
 
 Per-question results are in the same folder.
+
+**MedCPT threshold.** The threshold was recalibrated on the 30-question set
+(`eval/results/calibration_30q_distance0.4.json`): 246 question/aspect-passage
+pairs within distance 0.4 (236 relevant, 10 non-relevant). Youden's J is best
+at 3.826 (TPR 0.496, FPR 0.00, precision 1.000); the previous value 2.0 gave
+TPR 0.555, FPR 0.10, precision 0.992. With 3.826, Q16 (multiple sclerosis)
+is refused because its classification passages score 3.73 and 3.77, and
+Q13 became PARTIAL (prognosis not covered).
 
 ### RAGAS faithfulness and context precision
 
@@ -379,20 +388,20 @@ minutes per call (around 7 calls per answer), and it would also be grading
 its own answers.
 
 The completed RAGAS evaluation of the 30 repository questions is the model
-comparison below (notebook 06, run on Kaggle).
+comparison below (notebook 09, run on Kaggle).
 
 ### Model comparison: Llama 3.1 8B vs Qwen 3.8 27B
 
-`notebooks/06_model_comparison_ragas.ipynb` compares the generation model on
+`notebooks/09_model_comparison_run3.ipynb` compares the generation model on
 the 30 repository questions. **Only the generation model changes**: both
 models answer from the same validated passages, with the same prompt,
 temperature (0.1), 400-token limit, citation checks and refusal rules.
 
 | Setting | Value |
 |---|---|
-| Baseline | `llama3.1:8b` (Ollama), run `kaggle_run_1` (2026-12-08, current code), loaded, not re-run |
+| Baseline | `llama3.1:8b` (Ollama), run `kaggle_run_3` (2026-12-12, max distance 0.4, MedCPT 3.826), loaded, not re-run |
 | Alternative | `qwen/qwen3.8-27b` (Groq API), given the baseline's validated passages for each question |
-| Judge | `gemma3:12b` (Ollama on a Kaggle T4 GPU), a third model family, one judge for every score |
+| Judge | `gemma3:12b` (Ollama on a Kaggle T4 GPU, temperature 0), a third model family, one judge for every score |
 | Faithfulness | RAGAS `Faithfulness`: question, answer without citation markers, validated passages |
 | Context precision | RAGAS `ContextPrecisionWithReference`: question, top-5 retrieved passages, `expected_information` as reference. It does not use the answer, so it is computed **once** and shared by both models |
 
@@ -400,45 +409,50 @@ temperature (0.1), 400-token limit, citation checks and refusal rules.
 
 | | Llama 3.1 8B | Qwen 3.8 27B |
 |---|---|---|
-| Faithfulness (29 questions answered by both) | **0.991** | **0.974** |
-| Context precision (shared retrieval) | 0.932 | 0.932 |
-| Generated / refused / failed | 29 / 1 / 0 | 29 / 1 / 0 |
+| Faithfulness (26 questions answered by both) | **0.975** | **0.982** |
+| Context precision (shared retrieval) | 0.960 | 0.960 |
+| Generated / refused / failed | 28 / 2 / 0 | 26 / 2 / 2 |
 
-Per question, Qwen scores lower on 4, higher on 1 and the same on 24. The
-difference (-0.017) is below 0.05, so **the two models are similarly
-faithful to the evidence; neither is clearly better**. Both refused the same
-question (Q04, insufficient evidence). Retrieval is strong (23 of 30
-questions at context precision 1.0). The weakest questions are Q08 (0.42),
-Q04 (0.64), Q15 and Q16 (0.70).
+Per question, Qwen scores higher on 5 (Q10, Q11, Q23, Q25, Q29), lower on 3
+(Q05, Q18, Q20) and the same on 18 (all at 1.0). The difference (+0.007) is
+below 0.05, so **the two models are similarly faithful to the evidence;
+neither is clearly better**. Both refused the same questions (Q04, Q16,
+insufficient evidence). Qwen's answers to Q08 and Q21 failed the citation
+check twice (no inline `[S#]` citation), so they are not scored. Retrieval
+is strong (26 of 30 questions at context precision 1.0); the weakest
+questions are Q08 (0.42), Q16 (0.70), Q01 (0.80) and Q14 (0.89).
 
 How to read these numbers:
 
-- **Ceiling effect.** The judge rated most answers fully faithful (24 of 29
-  pairs at 1.0 for both models), so faithfulness separates the models
-  little.
-- **Judge dependence.** An earlier, partial run with another judge
-  (`openai/gpt-oss-120b`, first 11 questions) put Qwen ahead (1.000 vs
-  0.941), while `gemma3:12b` puts Llama ahead on the same questions (0.976
-  vs 0.955). The direction of the small difference depends on the judge.
+- **Ceiling effect.** The judge rated most answers fully faithful (18 of 26
+  pairs equal, all at 1.0), so faithfulness separates the models little.
+- **Answer style.** Without the Sources block, Qwen's answers were shorter
+  (90 vs 140 words on average) and none started with an introductory
+  sentence ("Here is the answer...", 24 of Llama's 28 answers).
 - **Faithfulness is not correctness.** On Q05 (diabetes diagnostic
-  thresholds), Llama wrote "Diabetes: < 126 mg/dL" (the criterion is
-  >= 126 mg/dL) and scored 0.8, while Qwen gave the standard criteria
-  (fasting glucose >= 126 mg/dL, HbA1c >= 6.5 %) and scored 0.5.
+  thresholds), Llama listed "< 126 mg/dL" as the fasting glucose threshold
+  (the diagnostic criterion is >= 126 mg/dL) and still scored 0.91.
 - 30 questions is a small set.
 
-Files: `eval/results/runs/kaggle_run_1/` (baseline) and
-`eval/results/runs/model_comparison_llama_vs_qwen/` (Qwen answers, score
-files, `comparison_table.csv`, `faithfulness_per_question.csv`,
-`faithfulness_comparison.png`, `conclusion.txt`, `comparison_config.json`).
-To run it again: open the notebook on Kaggle with a GPU, attach
-`kaggle_run_1` as a Dataset and add the Kaggle secret `GITHUB_SECRET`.
-Earlier results attached as a Dataset are reused, so a run resumes where it
-stopped.
+**Decision.** `llama3.1:8b` stays the default generation model: the
+difference is below the 0.05 threshold, Llama answered every question that
+had enough evidence while Qwen failed two, and Llama runs locally, so
+medical questions never leave the machine. Qwen remains available as an
+optional provider (`STETHOSCOPE_LLM_PROVIDER=groq`).
 
-**Earlier test with llama3.2:3b.** It used a different, older 40-question
-set. The 3b model was about twice as fast but often wrote answers without
-citations, which the citation check blocks. To evaluate another generator
-locally:
+Files: `eval/results/runs/kaggle_run_3/` (baseline) and
+`eval/results/runs/model_comparison_run3/` (Qwen answers, score files,
+`comparison_table.csv`, `faithfulness_per_question.csv`,
+`faithfulness_comparison.png`, `conclusion.txt`, `comparison_config.json`).
+To run it again: run `notebooks/07_kaggle_baseline_run.ipynb` on Kaggle
+(GPU) for the baseline, then open notebook 09 with a GPU, attach
+`results_kaggle_run_3.zip` as a Dataset and add the Kaggle secrets
+`GITHUB_SECRET` and `GROQ_API_KEY`. Results of an earlier session attached
+as a Dataset are reused, so a run resumes where it stopped. Groq's free tier
+allows 200,000 tokens per day; the run may stop on that limit and continue
+once it frees up.
+
+**Evaluating another local generator:**
 
 ```powershell
 venv\Scripts\python.exe eval\run_evaluation.py --model llama3.2:3b
@@ -479,15 +493,14 @@ src/retrieval/              BGE-M3 query embedding, ChromaDB access, typed error
 src/validation/             distance filter, MedCPT relevance, aspect coverage
 src/generation/             prompt, Ollama call, citation checks
 eval/                       question set, calibration and evaluation scripts
-notebooks/                  offline indexing pipeline (01-04), retrieval evaluation (05), model comparison (06)
+notebooks/                  offline indexing pipeline (01-04), retrieval evaluation (05), Kaggle baseline run (07), model comparison (09)
 scripts/inspect_retrieval.py  manual retrieval inspection
 tests/                      unit and integration tests
 ```
 
 ## Limitations
 
-- Generation on CPU takes 2-6 minutes per answer with llama3.1:8b (about
-  half that with llama3.2:3b, which cites far less reliably).
+- Generation on CPU takes 2-6 minutes per answer with llama3.1:8b.
 - Citation checks verify that cited IDs exist, not that each claim is
   semantically supported; that is measured offline by the RAGAS
   faithfulness score, whose quality depends on the judge model. An answer

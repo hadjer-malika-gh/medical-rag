@@ -1,0 +1,22 @@
+% Experimental comparison workflow (notebook 06, final version).
+\begin{tikzpicture}[
+  font=\small,
+  node distance=6mm,
+  step/.style={draw, rounded corners=2pt, align=left, text width=12.4cm, inner sep=5pt, fill=gray!6},
+  key/.style={step, fill=orange!10, draw=orange!70!black},
+  out/.style={step, fill=blue!7, draw=blue!60!black},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black}
+]
+\node[step] (s1) {\textbf{1. Load the baseline (read-only).} Llama 3.1 8B run: 30 questions, 29 generated, 1 refused; checked against the 30-question set (same IDs and wording).};
+\node[step, below=of s1] (s2) {\textbf{2. Rebuild the evidence.} For every question, the baseline's validated passage IDs are mapped to their texts, in the same order, so \texttt{[S1]}, \texttt{[S2]}, \ldots{} point to the same passages for both models.};
+\node[key, below=of s2] (s3) {\textbf{3. Alternative answers.} Qwen3.8-27B (Groq) answers the same 30 questions from the same passages with the project's own generation function (same prompt, temperature 0.1, 400 tokens, citation check). Answers are saved and restored in later sessions.};
+\node[step, below=of s3] (s4) {\textbf{4. Validate the data.} Same wording and same passages for both models; outcome cross-table; failed generations are reported and never scored as 0. Paired set: questions answered by both models (29).};
+\node[key, below=of s4] (s5) {\textbf{5. RAGAS scoring with one judge (Gemma 3 12B).} Faithfulness for each model on the 29 paired answers; context precision once, on the top-5 retrieved passages of all 30 questions. Scores are saved after every item; failed judge calls are stored as \texttt{null} and retried.};
+\node[out, below=of s5] (s6) {\textbf{6. Results and decision rule.} Paired means, per-question differences, chart. A model is called better only if all evaluations are complete and the faithfulness difference is at least 0.05.};
+
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+\draw[arr] (s4) -- (s5);
+\draw[arr] (s5) -- (s6);
+\end{tikzpicture}

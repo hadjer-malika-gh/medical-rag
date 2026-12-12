@@ -1,0 +1,466 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{STETHOSCOPE: a safety-first RAG assistant on WHO and PubMed documents\\[4pt]
+\large Online part}
+\author{Gherbi Malika Hadjer\\[2pt]
+\small Project 2: RAG on Medical Documents --- LLM Final Projects 2026--2027\\
+\small Prof.\ A.\ Moussaoui, Universit\'e Ferhat Abbas S\'etif 1}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent The offline part (extraction, cleaning, chunking, embedding and indexing, notebooks 01--04) is by Dali Chaima and is reported separately.
+
+\begin{abstract}
+STETHOSCOPE answers clinical questions only from WHO and PubMed documents. When the evidence is too weak, it refuses instead of guessing. This report covers the online part: every step from the user's question to the cited answer. The pipeline has five stages: (1) a rule-based safety pre-check; (2) dense retrieval with BGE-M3 embeddings and the top 5 passages from ChromaDB; (3) a three-layer evidence check: a cosine-distance cut-off, a MedCPT cross-encoder relevance threshold and coverage of the question's aspects; (4) generation with Llama 3.1 8B, where each \texttt{[S\#]} citation is checked against the evidence; (5) delivery through a FastAPI service, a Next.js interface and a Gradio app.
+On the 30-question repository set, the system answered 28 questions and refused 2 (refusal rate 6.7\,\%). RAGAS faithfulness, judged by Gemma 3 12B on the 26 questions both models answered, was 0.975 for Llama 3.1 8B and 0.982 for Qwen 3.8 27B. Context precision was 0.960 (computed once, since both models use the same retrieval). The difference (+0.007) is below the 0.05 margin, so the two generators were about equally faithful. The real limits are CPU latency, how much the scores vary between judges and runs, and the small test set.
+
+\medskip
+\noindent\textbf{Keywords:} retrieval-augmented generation, medical question answering, cross-encoder reranking, MedCPT, RAGAS, faithfulness, safe refusal.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+In medicine, a wrong answer is worse than no answer, so a medical assistant must be able to refuse. Large language models (LLMs) write fluent text, but they can invent facts and they cannot show where an answer came from~\cite{ji2023}. Retrieval-augmented generation (RAG) addresses this: it retrieves passages from a trusted corpus and asks the model to answer only from them~\cite{lewis2020}. Even so, RAG can still fail in medicine in three ways:
+\begin{itemize}
+  \item Retrieval can return passages that look relevant but do not answer the question.
+  \item The model can add facts that are not in the passages.
+  \item A user can ask for a personal diagnosis or a dose, which a document-based tool should not give.
+\end{itemize}
+
+STETHOSCOPE is a RAG system over WHO guidelines and PubMed articles. Its design rule is \emph{safety first}: answer only when the evidence is checked and sufficient, cite every claim, and refuse otherwise.
+
+\paragraph{Scope of this report.} It covers the online part, which I designed, implemented and evaluated:
+\begin{itemize}
+  \item the safety pre-check;
+  \item the retrieval module that queries the ChromaDB index built by the offline part;
+  \item evidence validation, including calibration of the relevance threshold;
+  \item answer generation with citation checks and refusals;
+  \item the end-to-end pipeline;
+  \item the FastAPI service, the Next.js clinician interface and the Gradio app;
+  \item the evaluation: pipeline metrics, the RAGAS model comparison and the unit tests.
+\end{itemize}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A validation layer that combines vector distance, a biomedical cross-encoder (MedCPT) and aspect coverage. Its result is one of SUFFICIENT, PARTIAL or INSUFFICIENT. Only SUFFICIENT and PARTIAL evidence reaches the LLM.
+  \item A MedCPT threshold calibrated on labelled question--passage pairs. The value favours precision over recall.
+  \item Citation enforcement. Each \texttt{[S\#]} must point to a validated passage. An answer with no valid citation is retried once and then reported as an error.
+  \item A clear split between a \emph{refusal} (not enough evidence) and a \emph{system error} (a model or database failure), so that a failure is never shown as ``no evidence''.
+  \item A controlled RAGAS comparison of two generators that changes nothing but the generation model.
+\end{enumerate}
+
+%=====================================================================
+\section{State of the art}
+
+\paragraph{Retrieval-augmented generation.} Lewis et al.~\cite{lewis2020} introduced RAG: a retriever selects passages and a generator answers conditioned on them. The aims are better factual accuracy and answers that can be traced back to a source. Dense retrievers such as DPR~\cite{karpukhin2020} encode questions and passages as vectors and match them by similarity. BGE-M3~\cite{chen2024} is a multilingual embedding model with long inputs, and STETHOSCOPE uses it for both indexing and querying. Gao et al.~\cite{gao2023} survey later variants: reranking, query rewriting, hybrid search and iterative retrieval.
+
+\paragraph{Reranking with cross-encoders.} A bi-encoder embeds the question and each passage separately, which is fast but coarse. A cross-encoder reads the question and the passage together and outputs one relevance score, which is slower but more precise~\cite{nogueira2019}. MedCPT~\cite{jin2023medcpt} is a pair of biomedical retriever and cross-encoder models trained contrastively on 255 million PubMed search logs. STETHOSCOPE uses the MedCPT cross-encoder as a relevance \textbf{filter} with a calibrated threshold, rather than only to reorder passages.
+
+\paragraph{Medical question answering with LLMs.} Med-PaLM showed that LLMs can reach high scores on medical exam benchmarks such as MedQA~\cite{singhal2023,jin2021medqa}, and also that they can produce harmful or invented content. MedRAG~\cite{xiong2024} showed that retrieval improves medical QA, but that results depend strongly on the corpus and the retriever. Ji et al.~\cite{ji2023} classify hallucinations. \emph{Intrinsic} hallucinations contradict the source; \emph{extrinsic} hallucinations cannot be verified from it. Both are dangerous in clinical use. The WHO guidance on AI for health~\cite{who2021} asks for transparency, human oversight and clear limits of use.
+
+\paragraph{Evaluating RAG.} RAGAS~\cite{es2024} scores RAG output without human labels, using an LLM as the judge:
+\begin{itemize}
+  \item \emph{Faithfulness} splits an answer into atomic statements and checks each one against the retrieved context. The score is the share of supported statements.
+  \item \emph{Context precision} checks whether the useful passages are ranked high.
+\end{itemize}
+LLM-as-a-judge methods agree reasonably well with human ratings. They are also known to have biases: toward their own model family, toward the position of an answer and toward longer answers~\cite{zheng2023}. For that reason, this work uses a judge from a third model family, different from both generators.
+
+\paragraph{Position of this work.} STETHOSCOPE combines known pieces: dense retrieval, cross-encoder filtering, RAGAS and an LLM judge. What it adds is an explicit evidence decision \emph{before} generation (SUFFICIENT / PARTIAL / INSUFFICIENT), a threshold calibrated for precision, and citation checks after generation.
+
+%=====================================================================
+\section{Architecture and methodology}
+
+Each question passes four gates in a fixed order (Figure~\ref{fig:pipeline}). Every gate can stop it, either with a refusal or with a reported system error. All stages run in one pipeline function.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 14mm,
+  gate/.style={draw, rounded corners=3pt, align=left, text width=6.6cm, inner sep=6pt, font=\small},
+  exit/.style={draw, rounded corners=3pt, align=left, text width=4.4cm, inner sep=6pt, font=\small},
+  final/.style={gate, draw=blue!70!black, fill=blue!8, line width=0.9pt},
+  arr/.style={-{Stealth[length=2.2mm]}, gray!70!black},
+  lbl/.style={font=\footnotesize, text=gray!50!black}
+]
+\node[gate, align=center] (q) {\textbf{Clinician's question}};
+\node[gate, below=of q] (s) {\textbf{1. Safety pre-check}\\ Regex: first person + diagnosis or dose request\\ No model call};
+\node[gate, below=of s] (r) {\textbf{2. Retrieval}\\ BGE-M3 embedding of the question\\ ChromaDB working copy: top 5 by cosine};
+\node[gate, below=of r] (v) {\textbf{3. Evidence validation}\\ A. cosine distance $\le 0.4$ (similarity $\ge 0.6$)\\ B. MedCPT cross-encoder logit $\ge 3.826$\\ C/D. aspects detected and covered\\ Result: SUFFICIENT, PARTIAL or INSUFFICIENT};
+\node[gate, below=of v] (g) {\textbf{4. Generation with citation check}\\ Llama 3.1 8B, temperature 0.1, 400 tokens\\ Every \texttt{[S\#]} must point to a validated passage\\ One retry if no valid citation};
+\node[final, below=of g] (a) {\textbf{Cited answer}\\ FastAPI, then Next.js or Gradio\\ Citations renumbered, source passages shown};
+
+\node[exit, right=of s] (sr) {\textbf{Safety refusal}\\ Refers the user to a clinician};
+\node[exit, right=of v] (er) {\textbf{Evidence refusal}\\ Fixed text, no LLM call};
+\node[exit, right=of g] (se) {\textbf{System error}\\ Model or DB failure at any stage, or a second citation failure};
+
+\draw[arr] (q) -- (s);
+\draw[arr] (s) -- node[lbl, right] {general question} (r);
+\draw[arr] (r) -- (v);
+\draw[arr] (v) -- node[lbl, right] {SUFFICIENT or PARTIAL} (g);
+\draw[arr] (g) -- (a);
+\draw[arr] (s) -- node[lbl, above] {personal} (sr);
+\draw[arr] (v) -- node[lbl, above] {INSUFFICIENT} (er);
+\draw[arr] (g) -- node[lbl, above] {failure} (se);
+\end{tikzpicture}
+\caption{Online pipeline: four gates, three exits. Only evidence rated SUFFICIENT or PARTIAL reaches the LLM. Personal requests and weak evidence end in a fixed refusal, and any technical failure ends in a labelled system error.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Safety pre-check}
+
+This step runs before any model is called. Regular expressions look for a first-person phrase (``I have'', ``my child\ldots'') together with a request for a diagnosis or a dose. The two possible reasons are a personal diagnosis request (``Do I have malaria?'') and a personal dosing request (``How much metformin should I take?''). A match returns a fixed safety refusal that sends the user to a clinician. General questions, such as ``What is the usual metformin dose?'', pass through. The check is deliberately cheap and predictable: it costs no model call, and a doctor can read the rules.
+
+\subsection{Retrieval}
+
+The question is embedded with BGE-M3~\cite{chen2024}, the same model the offline part used to build the index. ChromaDB returns the 5 nearest passages by cosine distance, with their metadata: document, source type (WHO or PubMed), page, disease, category and chunk ID. The app reads only a working copy of the database; the original index is never opened. A database or embedding failure raises a typed error, which is reported as a system error.
+
+\subsection{Evidence validation}
+
+Validation decides which passages may reach the model, and with what status (Table~\ref{tab:validation}).
+
+\begin{table}[ht]
+\centering\small
+\caption{The four validation layers.}
+\label{tab:validation}
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Layer & Rule & Purpose \\
+\midrule
+A. Distance & cosine distance $\le 0.4$ (similarity $\ge 0.6$) & remove passages that are clearly far from the question \\
+B. Relevance & MedCPT cross-encoder logit $\ge 3.826$ & keep only passages a biomedical model judges relevant \\
+C. Aspects & keyword rules detect what is asked (symptoms, causes, risk factors, transmission, diagnosis, treatment, dosage, prevention, complications, prognosis and 5 more) & split multi-part questions \\
+D. Coverage & an aspect is covered when a passage contains its cue words \textbf{and} scores $\ge 3.826$ against an aspect query (e.g.\ ``Treatment of malaria'') & judge each part of the question separately \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+If every requested aspect is covered, the status is \textbf{SUFFICIENT}. If only some are, it is \textbf{PARTIAL}. If none are, it is \textbf{INSUFFICIENT}. A general question with no detected aspect is SUFFICIENT when at least one passage is relevant. INSUFFICIENT returns a fixed refusal without calling the LLM, which saves time and removes any chance of an invented answer. INSUFFICIENT always means ``validation finished and found too little''. A model failure is reported as a system error instead.
+
+MedCPT scores are raw logits, not probabilities. The distance limit of 0.4 (cosine similarity $\ge 0.6$) applies the project brief's safety rule; the MedCPT threshold of 3.826 was calibrated (Section~\ref{sec:calibration}). A passage is kept when it passes the threshold against the full question \textbf{or} against an aspect it supports.
+
+\subsection{Generation with citation checks}
+
+The validated passages are numbered S1\ldots Sn and placed in a prompt that requires:
+\begin{itemize}
+  \item an answer only from these passages;
+  \item a citation such as \texttt{[S2]} after each claim;
+  \item no diagnosis or prescription for an individual.
+\end{itemize}
+The default generator is Llama 3.1 8B~\cite{grattafiori2024} on Ollama (temperature 0.1, at most 400 output tokens). After generation, the citation check rejects an answer with no valid citation, or with an ID that is not in the evidence. A rejected answer gets \textbf{one retry}: the model is told why it was rejected and to delete uncited claims. A second failure is reported as an error. For PARTIAL evidence, the prompt names the supported aspects, and the application adds the line ``Not answered from the available documents: \ldots'' for the missing ones.
+
+\subsection{Interfaces}
+
+\begin{itemize}
+  \item \textbf{FastAPI service.} For each question it returns:
+  \begin{itemize}
+    \item the answer;
+    \item the status: generated, refused or error;
+    \item the evidence status and the refusal reason;
+    \item the cited IDs, in order, with only the cited sources (passage text, document, page);
+    \item the covered and missing aspects, and the timings.
+  \end{itemize}
+  It answers one question at a time (HTTP 429 when busy) and returns HTTP 503 with the failed stage on a pipeline error. Technical details go only to the server log. The server refuses to start if the database path is missing or points to the protected original.
+  \item \textbf{Next.js interface}, written for clinicians:
+  \begin{itemize}
+    \item citations are renumbered in order of first appearance (\texttt{[S3]\ldots[S1]} becomes \texttt{[S1]\ldots[S2]});
+    \item a References panel shows the exact passage behind each citation;
+    \item notices appear for PARTIAL evidence, safety refusals and system errors;
+    \item a plain waiting message is shown, and the browser waits up to 15 minutes.
+  \end{itemize}
+  \item \textbf{Gradio app}: a minimal demo interface over the same pipeline.
+\end{itemize}
+
+%=====================================================================
+\section{Experimental setup}
+
+\subsection{Question set}
+
+The evaluation uses the project's 30-question set. Every question is answerable from the corpus. Each one has an expected disease and a reference text that describes what a good answer must contain. The questions cover symptoms, causes, diagnosis, treatment, prevention and complications of the corpus diseases. The set has \textbf{no out-of-scope questions}, so it cannot measure correct refusals.
+
+\subsection{Pipeline metrics}
+
+The evaluation runs every question through the full pipeline and saves a full trace per question: retrieved passages with distances and MedCPT scores, the reason each passage was kept or rejected, detected and covered aspects, the citation-check result and timings. It reports:
+\begin{itemize}
+  \item retrieval hit@5;
+  \item context precision: the share of validated passages from the expected disease;
+  \item answer rate, partial rate, false refusal rate and error rate;
+  \item citations per answer;
+\end{itemize}
+
+\subsection{Calibration of the MedCPT threshold}
+\label{sec:calibration}
+
+Each (question, retrieved passage) pair was labelled \emph{relevant} or \emph{not relevant}, and the cross-encoder logit was recorded for each pair. Every candidate threshold gives a true-positive rate (TPR, relevant passages kept) and a false-positive rate (FPR, non-relevant passages kept). Youden's $J$ statistic~\cite{youden1950} gives the balanced optimum:
+\begin{equation}
+  J = \mathrm{TPR} - \mathrm{FPR}.
+\end{equation}
+
+The calibration used the 30-question set. Of the 259 labelled pairs, the 246 within the distance limit of 0.4 were used (236 relevant, 10 non-relevant). Youden's $J$ is highest at \textbf{3.826}, which became the threshold. Table~\ref{tab:calibration} compares it with 2.0, the value used before this calibration.
+
+\begin{table}[ht]
+\centering\small
+\caption{MedCPT threshold calibration.}
+\label{tab:calibration}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Threshold & Precision & TPR & FPR \\
+\midrule
+2.0 (previous value) & 0.992 & 0.555 & 0.10 \\
+3.826 (Youden optimum, used) & 1.000 & 0.496 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The set has only 10 non-relevant pairs and no out-of-scope questions, so its FPR is noisy: the highest non-relevant pair (a bipolar-disorder passage retrieved for Q21) scored 3.77. The cost of 3.826 is a lower recall: more relevant passages are dropped, and in the evaluation run Q16 was refused and Q13 became PARTIAL (Section~\ref{sec:errors}).
+
+\subsection{Model comparison}
+
+\begin{table}[ht]
+\centering\small
+\caption{Model comparison settings.}
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Setting & Value \\
+\midrule
+Baseline generator & Llama 3.1 8B (Ollama), loaded from the 30-question run (distance 0.4, MedCPT 3.826), not re-run \\
+Alternative generator & Qwen 3.8 27B (Groq API) \\
+What changes & only the generation model: same validated passages, prompt, temperature 0.1, 400 tokens, citation and refusal rules \\
+Judge & Gemma 3 12B on Ollama, 16k context, temperature 0, a third model family \\
+Faithfulness & RAGAS faithfulness on the answer (citation markers removed) against the validated passages \\
+Context precision & RAGAS context precision (with reference) on the top-5 passages against the reference text; computed once, since retrieval is shared \\
+Hardware & Kaggle notebook, NVIDIA T4 GPU \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The development laptop (Intel Iris Xe, 16\,GB RAM, no NVIDIA GPU) was used only for development, the unit tests and local demos. Heavy models were run on Kaggle.
+
+%=====================================================================
+\section{Results}
+
+Both generators are almost fully faithful to the validated evidence (0.975 and 0.982). Retrieval is strong (context precision 0.960). The system refused 2 of 30 questions.
+
+\subsection{Model comparison}
+
+Table~\ref{tab:comparison} follows the project's required comparison format. Qwen 3.8 27B replaced GPT-4o-mini as the second model.
+
+\begin{table}[ht]
+\centering\small
+\caption{Model comparison on the 30-question set.}
+\label{tab:comparison}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Faithfulness & Ctx precision & Refusal rate & Generated / refused / failed \\
+ & (26 paired) & (shared) & & \\
+\midrule
+Llama 3.1 8B (Ollama) & 0.975 & 0.960 & 6.7\,\% (2/30) & 28 / 2 / 0 \\
+Qwen 3.8 27B (Groq) & 0.982 & 0.960 & 6.7\,\% (2/30) & 26 / 2 / 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both models refused the same questions (Q04 and Q16, insufficient evidence). That decision is made before generation, so the refusal rate cannot differ between the two. Qwen's answers to Q08 and Q21 failed the citation check twice (no inline \texttt{[S\#]} citation), so they are counted as failed generations and are not scored for either model. No human rating (1--5) was collected.
+
+Per question, the models scored the same on 18 questions (all at 1.0); Qwen was higher on 5 and lower on 3. The difference of $+0.007$ is below the 0.05 margin used in the notebook, so \textbf{neither model is clearly better}. Table~\ref{tab:diff} lists the 8 questions where the scores differ.
+
+\begin{table}[ht]
+\centering\small
+\caption{Questions where faithfulness differs.}
+\label{tab:diff}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Question & Llama 3.1 8B & Qwen 3.8 27B & Difference \\
+\midrule
+Q05 & 0.91 & 0.71 & $-0.20$ \\
+Q10 & 0.94 & 1.00 & $+0.06$ \\
+Q11 & 0.87 & 1.00 & $+0.13$ \\
+Q18 & 1.00 & 0.89 & $-0.11$ \\
+Q20 & 1.00 & 0.94 & $-0.06$ \\
+Q23 & 0.96 & 1.00 & $+0.04$ \\
+Q25 & 0.86 & 1.00 & $+0.14$ \\
+Q29 & 0.82 & 1.00 & $+0.18$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without the Sources block, Qwen's answers were shorter (90 against 140 words on average) and none began with an introductory sentence (``Here is the answer\ldots''), against 24 of Llama's 28.
+
+For context precision, 26 of 30 questions score 1.0. The weakest are Q08 (0.42), Q16 (0.70), Q01 (0.80) and Q14 (0.89).
+
+\subsection{Pipeline metrics (Llama 3.1 8B)}
+
+\begin{table}[ht]
+\centering\small
+\caption{Pipeline metrics.}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Metric & Value \\
+\midrule
+Retrieval hit@5 & 1.00 \\
+Context precision (validated passages from the expected disease) & 0.96 \\
+Answer rate & 0.93 (28/30) \\
+Partial rate & 0.10 (Q13 prognosis, Q15 classification, Q29 lifestyle missing) \\
+False refusal rate & 0.07 (Q04, Q16) \\
+Error rate & 0.00 \\
+Citation failures / retried answers & 0 / 0 \\
+Mean cited sources per answer & 2.50 \\
+Answers with at least one uncited sentence & 5 of 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Latency}
+
+\begin{table}[ht]
+\centering\small
+\caption{Time per question.}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Time per question \\
+\midrule
+Kaggle T4 GPU, Llama 3.1 8B & mean 18.6\,s; 12.0\,s without Q01, which includes model loading (median: validation 4.4\,s, generation 7.5\,s) \\
+Laptop CPU, Llama 3.1 8B, full 30-question run & mean 255\,s \\
+Laptop CPU, one long question in the web interface & 539\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On CPU, almost all of the time is spent in the LLM. Validation (MedCPT on 5 passages plus the aspect queries) takes only a few seconds.
+
+\subsection{Software tests}
+
+The 199 unit tests of the online part passed. They cover the safety pre-check, retrieval errors, ChromaDB integration on the working copy, validation, generation and citation checks, the pipeline, the API (with a stub pipeline), database-path protection, topic detection, evaluation logging and the RAGAS script.
+
+%=====================================================================
+\section{Error analysis}
+\label{sec:errors}
+
+The remaining errors come from strict filtering and from content errors that a faithfulness score cannot see. They are not invented facts (Table~\ref{tab:errors}).
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Error cases.}
+\label{tab:errors}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{1.8cm} Y Y Y@{}}
+\toprule
+Case & Type & What happened & Cause & Effect \\
+\midrule
+Q04 (HbA1c monitoring in type 1 diabetes) & false refusal & All 5 retrieved passages were on diabetes (closest distance 0.34), but none scored $\ge 3.826$ on MedCPT (all were negative), so 0 passages were validated & the threshold favours precision; the passages describe HbA1c in general, not its use for monitoring & safe but unhelpful refusal \\
+Q16 (multiple sclerosis forms) & false refusal & The classification aspect scored 3.73 and 3.77 on the two best passages, just below 3.826 & the recalibrated threshold is stricter than the previous 2.0 & safe but unhelpful refusal \\
+Q05 (diabetes diagnostic thresholds) & content error (wrong sign) & Llama listed ``FPG: $<$ 126 mg/dL'' as a diagnostic threshold; the criterion is $\ge$ 126 mg/dL & the value is copied from a table row in passage S1 (``FPG: $<$ 126 mg/dL'') &faithfulness still 0.91: the judge accepted most statements \\
+Q13, Q15, Q29 & partial answer & Prognosis (Q13), classification (Q15) and lifestyle (Q29) aspects were not covered & no passage both contained the aspect's cue words and passed the aspect query & answer given, with a ``Not answered from the available documents'' line \\
+Q08 (asthma management) & retrieval ranking & Context precision 0.42: useful passages were ranked below less useful ones & dense retrieval mixes general asthma passages with management passages & Llama answered from 2 validated passages; Qwen failed the citation check twice \\
+Q21 (depression treatment) & wrong passage kept & The only validated passage is from the bipolar-disorder document: its question score (3.77) is below the threshold, but its treatment-aspect score (5.19) passed; the depression passages were rejected & the aspect rule keeps a passage relevant to an aspect even if it is off-topic for the question & Llama answered from a bipolar passage (pipeline context precision 0.00); Qwen failed the citation check twice \\
+5 of 28 answers & uncited sentences & Some sentences had no \texttt{[S\#]} marker & introductory or linking sentences written by the model & logged, not blocked; the check needs at least one valid citation, not one per sentence \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Retrieval failures.} Hit@5 was 1.00: for every question, at least one passage from the expected disease was in the top 5. Retrieval therefore did not cause any failure on its own. What fails is the match between a passage and the \emph{specific} point asked, as in Q04 and Q08. A cross-encoder judges this better than distance does, but a strict threshold turns some of these cases into refusals.
+
+\paragraph{False refusals and how they were reduced.} Earlier versions of the validation refused several answerable questions. Each refusal was traced passage by passage. The main cause: a passage that answered one part of a multi-part question scored too low against the whole question. Two changes fixed most cases:
+\begin{itemize}
+  \item relevance is judged per aspect, with aspect queries such as ``Treatment of malaria'';
+  \item a passage is kept when it is relevant to the full question \textbf{or} to an aspect it supports.
+\end{itemize}
+After these changes, with the threshold at 2.0, only Q04 was refused. With the recalibrated 3.826, Q04 and Q16 are refused, and Q13, Q15 and Q29 return a PARTIAL answer.
+
+\paragraph{Hallucinations.} The judge found almost no unsupported statements: 20 of 26 scored Llama answers reached 1.0. The serious error, Q05, is not a hallucination in the RAGAS sense. The fact comes from the passage but is reversed. Faithfulness at the statement level misses such errors, because the judge checks that a statement is \emph{related to} the context, not that each number and sign is correct. A clinician must read the cited passage, which is why the interface shows it next to the answer.
+
+%=====================================================================
+\section{Discussion}
+
+The evidence gate before generation did more for safety than the choice of generator did. A model 3 times larger (Qwen 3.8 27B) raised faithfulness by only 0.007, below the 0.05 margin; both models only ever see passages that have already been checked. Llama 3.1 8B stays the default: it answered every question that passed validation, while Qwen failed the citation check on two, and it runs locally, so medical questions never leave the machine, while Qwen requires an external API.
+
+\subsection{Medical responsibility}
+
+STETHOSCOPE is a reference tool for clinicians and students. It does not make clinical decisions. Four design choices follow from this:
+\begin{itemize}
+  \item personal diagnosis and dosing requests are refused before any model runs;
+  \item every claim carries a citation that opens the exact passage;
+  \item missing aspects are stated explicitly, not filled in;
+  \item system failures are labelled as errors, so a crash is never read as ``the literature says nothing''.
+\end{itemize}
+The Q05 sign error shows why the clinician must stay in the loop. A fluent, cited answer can still contain a wrong number.
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Small, in-scope test set.} 30 questions, all answerable, so correct refusals of out-of-scope questions were not measured. The calibration set has only 10 non-relevant pairs, so its FPR is uncertain.
+  \item \textbf{Judge dependence.} An earlier partial run with another judge (gpt-oss-120b, first 11 questions) put Qwen ahead (1.000 vs 0.941). On the same questions, Gemma 3 12B put Llama ahead (0.976 vs 0.955). The direction of a difference this small depends on the judge.
+  \item \textbf{Ceiling effect.} 18 of 26 pairs scored 1.0 for both models, so faithfulness separates them little.
+  \item \textbf{Faithfulness is not correctness.} See Q05. A human rating (1--5) is still needed.
+  \item \textbf{Rule-based components.} Both the safety pre-check and aspect detection use keywords. Unusual phrasings, other languages or indirect requests (``my patient weighs 20 kg, what dose\ldots'') can slip through or be misclassified.
+  \item \textbf{Citation check granularity.} It verifies that cited IDs exist in the evidence, not that each sentence is supported.
+  \item \textbf{Latency on CPU.} 2--9 minutes per answer on the laptop, against about 12--19\,s on a T4 GPU. A hosted provider or a GPU is needed for real use.
+  \item \textbf{Uncalibrated distance limit.} The 0.4 cosine-distance cut-off (similarity $\ge 0.6$) comes from the project brief and was not calibrated on this data.
+  \item \textbf{Aspect rule.} A passage relevant to one aspect is kept even when it is off-topic for the question (Q21).
+  \item \textbf{Single-user API.} It handles one question at a time.
+\end{itemize}
+
+\subsection{Bias and ethics}
+
+The corpus is limited to selected WHO guidelines and PubMed articles in English. Diseases, populations and settings that these documents cover poorly will get more refusals or thinner answers. Thresholds calibrated on one question set may not transfer to others. The models (BGE-M3, MedCPT, Llama, Qwen, Gemma) carry the biases of their training data, and MedCPT is trained on PubMed search behaviour. No patient data is stored. API keys are read from environment variables and are never sent to the frontend. In line with WHO guidance on AI for health~\cite{who2021}, the system is transparent about its sources, keeps a human in charge and states the limits of what it can answer.
+
+%=====================================================================
+\section{Conclusion and future work}
+
+The online part of STETHOSCOPE turns a question into a cited answer, or into an explicit refusal. On 30 questions, it answered 28 with faithfulness 0.975 (Llama 3.1 8B) and refused 2 when the evidence was too weak. Llama 3.1 8B and Qwen 3.8 27B were equally faithful within the 0.05 margin (difference +0.007), so a small local model is enough when the evidence is checked before generation. The main lessons:
+\begin{itemize}
+  \item a calibrated cross-encoder threshold is an effective safety switch;
+  \item per-aspect relevance prevents most false refusals on multi-part questions;
+  \item faithfulness scores need a human check for content errors.
+\end{itemize}
+
+
+%=====================================================================
+\section*{Tools used}
+
+\begin{itemize}
+  \item \textbf{Languages and libraries:} Python 3.13, ChromaDB, sentence-transformers (BGE-M3), Hugging Face Transformers (MedCPT cross-encoder), Ollama, FastAPI, Next.js / TypeScript, Gradio, RAGAS 0.4, unittest.
+  \item \textbf{Models:} BGE-M3 (embeddings), MedCPT Cross-Encoder (relevance), Llama 3.1 8B and Qwen 3.8 27B (generation), Gemma 3 12B (RAGAS judge).
+  \item \textbf{Compute:} Kaggle notebooks with an NVIDIA T4 GPU for the evaluation runs; a laptop CPU for development and tests.
+  \item \textbf{AI assistance (declared):} Claude (Anthropic), used through Claude Code, helped with code review, refactoring, writing tests, frontend changes, documentation and drafting this report. I checked every number in this report against the saved evaluation results and made the design decisions and the final checks myself.
+\end{itemize}
+
+%=====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{lewis2020} P.~Lewis et al., ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' \emph{NeurIPS}, 2020.
+\bibitem{gao2023} Y.~Gao et al., ``Retrieval-Augmented Generation for Large Language Models: A Survey,'' arXiv:2312.10997, 2023.
+\bibitem{ji2023} Z.~Ji et al., ``Survey of Hallucination in Natural Language Generation,'' \emph{ACM Computing Surveys}, 55(12), 2023.
+\bibitem{jin2023medcpt} Q.~Jin et al., ``MedCPT: Contrastive Pre-trained Transformers with Large-scale PubMed Search Logs for Zero-shot Biomedical Information Retrieval,'' \emph{Bioinformatics}, 39(11), 2023.
+\bibitem{chen2024} J.~Chen et al., ``BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,'' arXiv:2402.03216, 2024.
+\bibitem{es2024} S.~Es, J.~James, L.~Espinosa-Anke, S.~Schockaert, ``RAGAS: Automated Evaluation of Retrieval Augmented Generation,'' \emph{EACL System Demonstrations}, 2024.
+\bibitem{zheng2023} L.~Zheng et al., ``Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena,'' \emph{NeurIPS Datasets and Benchmarks}, 2023.
+\bibitem{xiong2024} G.~Xiong, Q.~Jin, Z.~Lu, A.~Zhang, ``Benchmarking Retrieval-Augmented Generation for Medicine,'' \emph{Findings of ACL}, 2024.
+\bibitem{singhal2023} K.~Singhal et al., ``Large Language Models Encode Clinical Knowledge,'' \emph{Nature}, 620, 2023.
+\bibitem{jin2021medqa} D.~Jin et al., ``What Disease Does This Patient Have? A Large-scale Open Domain Question Answering Dataset from Medical Exams,'' \emph{Applied Sciences}, 11(14), 2021.
+\bibitem{nogueira2019} R.~Nogueira, K.~Cho, ``Passage Re-ranking with BERT,'' arXiv:1901.04085, 2019.
+\bibitem{grattafiori2024} A.~Grattafiori et al. (Llama Team, Meta), ``The Llama 3 Herd of Models,'' arXiv:2407.21783, 2024.
+\bibitem{who2021} World Health Organization, \emph{Ethics and Governance of Artificial Intelligence for Health: WHO Guidance}, Geneva, 2021.
+\bibitem{youden1950} W.~J.~Youden, ``Index for Rating Diagnostic Tests,'' \emph{Cancer}, 3(1), 1950.
+\bibitem{karpukhin2020} V.~Karpukhin et al., ``Dense Passage Retrieval for Open-Domain Question Answering,'' \emph{EMNLP}, 2020.
+
+\end{thebibliography}
+
+\end{document}

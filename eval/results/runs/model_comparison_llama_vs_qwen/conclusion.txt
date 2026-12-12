@@ -1,6 +1,0 @@
-Questions: 30 | answered by both: 29 | faithfulness pairs scored: 29
-Faithfulness - Llama 3.1 8B: 0.991 | qwen/qwen3.8-27b: 0.974 | difference: -0.017
-Per question: qwen/qwen3.8-27b higher on 1, lower on 4, equal on 24.
-Context precision (shared retrieval, not a model score): 0.932 over 30/30.
-Failed generations - Llama: 0, qwen/qwen3.8-27b: 0.
-CONCLUSION: the two models are similarly faithful to the evidence on this question set (difference below 0.05).
